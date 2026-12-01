@@ -467,7 +467,10 @@ class CloudSyncRepository {
     }
   }
 
-  Future<void> deleteUserCloudData({required Set<String> inviteCodes}) async {
+  Future<void> deleteUserCloudData({
+    required Set<String> inviteCodes,
+    bool deleteAuthUser = true,
+  }) async {
     final user = currentUser;
     final fs = _firestore;
     if (user == null || fs == null) return;
@@ -503,7 +506,11 @@ class CloudSyncRepository {
     try {
       await fs.collection('social_profiles').doc(uid).delete();
     } catch (_) {}
-    await fs.collection('users').doc(uid).delete();
-    await user.delete();
+    try {
+      await fs.collection('users').doc(uid).delete();
+    } catch (_) {}
+    if (deleteAuthUser) {
+      await user.delete();
+    }
   }
 }

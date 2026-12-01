@@ -1406,18 +1406,62 @@ class AuthController extends StateNotifier<AuthUiState> {
   Future<String?> deleteAccount({required bool deleteLocalData}) async {
     final user = state.user;
     if (user == null) return 'Not signed in';
+
+    Future<bool> reauthenticateWithGoogle() async {
+      final googleSignIn = GoogleSignIn();
+      final googleUser = await googleSignIn.signIn();
+      if (googleUser == null) return false;
+      final googleAuth = await googleUser.authentication;
+      final cred = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+      await user.reauthenticateWithCredential(cred);
+      return true;
+    }
+
     try {
+      // Proactively re-authenticate if the session is older than 4 minutes so
+      // FirebaseAuth doesn't fail with requires-recent-login after deleting Firestore data.
+      final lastSignIn = user.metadata.lastSignInTime;
+      final needsFreshAuth = lastSignIn == null ||
+          DateTime.now().difference(lastSignIn) > const Duration(minutes: 4);
+      if (needsFreshAuth) {
+        final ok = await reauthenticateWithGoogle();
+        if (!ok) {
+          return 'Sign in cancelled. Please confirm with Google to delete your account.';
+        }
+      }
+
       await _cloud.deleteUserCloudData(
         inviteCodes: {
           _circle.getMyInviteCode(),
           WatchCircleRepository.generateInviteCode(user.uid),
         },
+        deleteAuthUser: false,
       );
+
+      try {
+        await user.delete();
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'requires-recent-login') {
+          final ok = await reauthenticateWithGoogle();
+          if (!ok) {
+            return 'Please sign in with Google again to finish deleting your account.';
+          }
+          await user.delete();
+        } else {
+          rethrow;
+        }
+      }
+
       if (deleteLocalData) {
         _repo.clearAllDramas();
       }
       await signOut();
       return null;
+    } on FirebaseAuthException catch (e) {
+      return e.message ?? 'Could not delete account (${e.code}).';
     } catch (e) {
       return e.toString();
     }

@@ -275,7 +275,7 @@ class IosCard extends StatelessWidget {
     this.backgroundColor,
     this.borderColor,
     this.cornerRadius = MoglogShapes.cardRadius,
-    this.showTopSheen = true,
+    this.showTopSheen = false,
     this.onTap,
     this.onLongPress,
     this.semanticLabel,
@@ -296,27 +296,7 @@ class IosCard extends StatelessWidget {
     Widget card = DecoratedBox(
       decoration: ShapeDecoration(
         shape: shape,
-        color: showTopSheen ? null : bg,
-        gradient: showTopSheen
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0.0, 0.42],
-                colors: [
-                  Color.alphaBlend(c.cardSheenTop, bg),
-                  bg,
-                ],
-              )
-            : null,
-        shadows: c.isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: c.shadowSoft,
-                  blurRadius: 20,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+        color: bg,
       ),
       child: ClipPath(
         clipper: ShapeBorderClipper(shape: MoglogShapes.smooth(cornerRadius)),
@@ -726,9 +706,9 @@ class IosGroupedRow extends StatelessWidget {
     final badgeBg = iconBackground ?? c.accent;
 
     final rowContent = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 50),
+      constraints: const BoxConstraints(minHeight: 46),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final maxTrailingW = constraints.maxWidth.isFinite
@@ -738,23 +718,16 @@ class IosGroupedRow extends StatelessWidget {
               children: [
                 if (icon != null) ...[
                   Container(
-                    width: 32,
-                    height: 32,
-                    decoration: ShapeDecoration(
-                      shape: MoglogShapes.smooth(9),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          _shiftColorLightness(badgeBg, 0.06),
-                          _shiftColorLightness(badgeBg, -0.05),
-                        ],
-                      ),
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: badgeBg,
                     ),
                     alignment: Alignment.center,
-                    child: Icon(icon, size: 18, color: c.onMedia),
+                    child: Icon(icon, size: 15, color: c.onMedia),
                   ),
-                  const SizedBox(width: 13),
+                  const SizedBox(width: 12),
                 ],
                 Expanded(
                   child: Column(
@@ -768,7 +741,7 @@ class IosGroupedRow extends StatelessWidget {
                               title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: t.callout.copyWith(
+                              style: t.subhead.copyWith(
                                 color: titleColor ?? c.label,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -1262,9 +1235,9 @@ class _IosSearchBarState extends State<IosSearchBar> {
 }
 
 enum MoglogButtonSize {
-  large(44, MoglogShapes.buttonRadius, 16),
-  medium(38, MoglogShapes.buttonRadius, 14),
-  small(32, MoglogShapes.buttonSmallRadius, 10);
+  large(42, 12.0, 14),
+  medium(36, 11.0, 12),
+  small(30, 9.0, 10);
 
   final double minHeight;
   final double cornerRadius;
@@ -1282,12 +1255,7 @@ Color _shiftColorLightness(Color color, double delta) {
   return hsl.withLightness((hsl.lightness + delta).clamp(0.0, 1.0)).toColor();
 }
 
-/// Reusable iOS 18 "Liquid Gloss" vector surface:
-/// - Vertical base gradient (+8% top lightness -> -6% bottom lightness)
-/// - Clipped top-half specular sheen (white 28% -> 0%)
-/// - 1dp gradient inner stroke (white 26% top -> black 10% bottom)
-/// - Soft colored ambient glow (25-35% base alpha, never black)
-/// - Disabled: 40% opacity flat fill, zero gloss, zero glow
+/// Clean flat button surface (no bubble sheen or ambient glow).
 class GlossSurface extends StatelessWidget {
   final Color baseColor;
   final double cornerRadius;
@@ -1305,16 +1273,15 @@ class GlossSurface extends StatelessWidget {
     this.cornerRadius = MoglogShapes.buttonRadius,
     this.enabled = true,
     this.pressed = false,
-    this.showGlow = true,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    this.minHeight = 50,
+    this.showGlow = false,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+    this.minHeight = 42,
     this.expandWidth = false,
     required this.child,
   });
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final reduceMotion = context.reduceMotion;
     final shape = MoglogShapes.smooth(cornerRadius);
 
@@ -1338,90 +1305,22 @@ class GlossSurface extends StatelessWidget {
       );
     }
 
-    final topColor = _shiftColorLightness(baseColor, 0.08);
-    final bottomColor = _shiftColorLightness(baseColor, -0.06);
-    final glowAlpha = pressed ? 0.15 : (c.isDark ? 0.33 : 0.27);
-    final glowBlur = pressed ? 8.0 : 16.0;
-    final glowOffsetY = pressed ? 2.0 : 6.0;
-    final specularTopAlpha = pressed ? 0.14 : 0.28;
+    final fillColor = pressed ? _shiftColorLightness(baseColor, -0.06) : baseColor;
 
     return AnimatedContainer(
       duration: reduceMotion ? Duration.zero : MoglogMotion.press,
       curve: MoglogMotion.curve,
       width: expandWidth ? double.infinity : null,
+      constraints: BoxConstraints(minHeight: minHeight),
+      padding: padding,
       decoration: ShapeDecoration(
         shape: shape,
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [topColor, bottomColor],
-        ),
-        shadows: showGlow
-            ? [
-                BoxShadow(
-                  color: baseColor.withValues(alpha: glowAlpha),
-                  blurRadius: glowBlur,
-                  offset: Offset(0, glowOffsetY),
-                ),
-              ]
-            : null,
+        color: fillColor,
       ),
-      child: CustomPaint(
-        foregroundPainter: SmoothGradientBorderPainter(
-          cornerRadius: cornerRadius,
-          strokeWidth: 1.0,
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.white.withValues(alpha: pressed ? 0.16 : 0.26),
-              Colors.black.withValues(alpha: 0.10),
-            ],
-          ),
-        ),
-        child: ClipPath(
-          clipper: ShapeBorderClipper(shape: shape),
-          child: Stack(
-            fit: StackFit.passthrough,
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: FractionallySizedBox(
-                    widthFactor: 1.0,
-                    heightFactor: 0.52,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.white.withValues(alpha: specularTopAlpha),
-                              Colors.white.withValues(alpha: 0.0),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              ConstrainedBox(
-                constraints: BoxConstraints(minHeight: minHeight),
-                child: Padding(
-                  padding: padding,
-                  child: Center(
-                    widthFactor: expandWidth ? null : 1.0,
-                    heightFactor: 1.0,
-                    child: child,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+      child: Center(
+        widthFactor: expandWidth ? null : 1.0,
+        heightFactor: 1.0,
+        child: child,
       ),
     );
   }
