@@ -65,6 +65,17 @@ jobs:
         run: |
           mkdir -p build/ios/ipa/Payload
           cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          if [ -f ios/Runner/GoogleService-Info.plist ]; then
+            cp ios/Runner/GoogleService-Info.plist build/ios/ipa/Payload/Runner.app/GoogleService-Info.plist
+            echo "Bundled GoogleService-Info.plist into Runner.app."
+          else
+            echo "::error::ios/Runner/GoogleService-Info.plist not found; Firebase will not initialize on iOS."
+            exit 1
+          fi
+          test -f build/ios/ipa/Payload/Runner.app/GoogleService-Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" build/ios/ipa/Payload/Runner.app/Info.plist >/dev/null
+          /usr/libexec/PlistBuddy -c "Print :GIDClientID" build/ios/ipa/Payload/Runner.app/Info.plist >/dev/null
+          echo "Verified Firebase plist and Google Sign-In Info.plist entries inside Runner.app."
           cd build/ios/ipa
           zip -r -q Moglog-unsigned.ipa Payload
 
