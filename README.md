@@ -1,15 +1,29 @@
-# Moglog
+<div align="center">
 
-[![Dart CI](https://github.com/tshivaneshk/moglog-flutter/actions/workflows/dart.yml/badge.svg)](https://github.com/tshivaneshk/moglog-flutter/actions/workflows/dart.yml)
-[![Swift CI](https://github.com/tshivaneshk/moglog-flutter/actions/workflows/swift.yml/badge.svg)](https://github.com/tshivaneshk/moglog-flutter/actions/workflows/swift.yml)
-[![Xcode Build & Analyze](https://github.com/tshivaneshk/moglog-flutter/actions/workflows/xcode.yml/badge.svg)](https://github.com/tshivaneshk/moglog-flutter/actions/workflows/xcode.yml)
-[![Release](https://img.shields.io/github/v/release/tshivaneshk/Moglog-Releases?label=Release&color=10B981)](https://github.com/tshivaneshk/Moglog-Releases/releases/latest)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Security Policy](https://img.shields.io/badge/Security-Policy-2E7D52.svg)](SECURITY.md)
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-%E2%9D%A4-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/tshivaneshk)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tshivaneshk)
+<img src="assets/images/app_logo2.png" alt="Moglog Logo" width="96" />
 
-**Moglog** is a fast, privacy-first, open-source TV show, K-drama, and anime tracker built with **Flutter** (`com.skech.moglog`) for **Android & iOS**, engineered by **SKECH by T Shivanesh Kumar**.
+<h1>Moglog</h1>
+
+<p>
+  <strong>A fast, privacy-first, open-source TV show, K-drama &amp; anime tracker built with Flutter (<code>com.skech.moglog</code>) for Android &amp; iOS.</strong><br/>
+  Engineered by <strong>SKECH by T Shivanesh Kumar</strong>.
+</p>
+
+<p>
+  <a href="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/dart.yml"><img src="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/dart.yml/badge.svg" height="26" alt="Dart CI" /></a>&nbsp;
+  <a href="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/swift.yml"><img src="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/swift.yml/badge.svg" height="26" alt="Swift CI" /></a>&nbsp;
+  <a href="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/xcode.yml"><img src="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/xcode.yml/badge.svg" height="26" alt="Xcode Build & Analyze" /></a>&nbsp;
+  <a href="https://github.com/tshivaneshk/Moglog-Releases/releases/latest"><img src="https://img.shields.io/github/v/release/tshivaneshk/Moglog-Releases?label=Release&color=10B981&style=flat-square" height="26" alt="Release" /></a>
+</p>
+
+<p>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" height="26" alt="License: MIT" /></a>&nbsp;
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Policy-2E7D52.svg?style=flat-square" height="26" alt="Security Policy" /></a>&nbsp;
+  <a href="https://github.com/sponsors/tshivaneshk"><img src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white" height="26" alt="GitHub Sponsors" /></a>&nbsp;
+  <a href="https://buymeacoffee.com/tshivaneshk"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" height="26" alt="Buy Me a Coffee" /></a>
+</p>
+
+</div>
 
 ### Moglog Ecosystem
 
