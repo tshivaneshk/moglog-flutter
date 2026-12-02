@@ -1314,7 +1314,15 @@ class AuthController extends StateNotifier<AuthUiState> {
       }
       return null;
     } catch (e) {
-      return e.toString();
+      final raw = e.toString();
+      if (raw.contains('sign_in_failed') &&
+          (raw.contains(': 10:') || raw.contains('ApiException: 10'))) {
+        return 'Google Sign-In configuration mismatch (code 10). Install the official release-signed APK or register this build\'s SHA-1 in Firebase.';
+      }
+      if (raw.contains('network_error') || raw.contains(': 7:')) {
+        return 'Network error during Google Sign-In. Check your internet connection and try again.';
+      }
+      return raw;
     }
   }
 
@@ -1492,7 +1500,15 @@ class AuthController extends StateNotifier<AuthUiState> {
     } on FirebaseAuthException catch (e) {
       return e.message ?? 'Could not delete account (${e.code}).';
     } catch (e) {
-      return e.toString();
+      final raw = e.toString();
+      if (raw.contains('sign_in_failed') &&
+          (raw.contains(': 10:') || raw.contains('ApiException: 10'))) {
+        return 'Google Sign-In configuration mismatch (code 10). Install the official release-signed APK or register this build\'s SHA-1 in Firebase.';
+      }
+      if (raw.contains('network_error') || raw.contains(': 7:')) {
+        return 'Network error during Google Sign-In. Check your internet connection and try again.';
+      }
+      return raw;
     }
   }
 
