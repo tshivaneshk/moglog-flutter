@@ -10,9 +10,8 @@
 </p>
 
 <p>
-  <a href="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/dart.yml"><img src="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/dart.yml/badge.svg" height="26" alt="Dart CI" /></a>&nbsp;
-  <a href="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/swift.yml"><img src="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/swift.yml/badge.svg" height="26" alt="Swift CI" /></a>&nbsp;
-  <a href="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/xcode.yml"><img src="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/xcode.yml/badge.svg" height="26" alt="Xcode Build & Analyze" /></a>&nbsp;
+  <a href="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/dart.yml"><img src="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/dart.yml/badge.svg" height="26" alt="Android &amp; Dart CI" /></a>&nbsp;
+  <a href="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/build-ios-ipa.yml"><img src="https://github.com/tshivaneshk/moglog-flutter/actions/workflows/build-ios-ipa.yml/badge.svg" height="26" alt="iOS IPA Build" /></a>&nbsp;
   <a href="https://github.com/tshivaneshk/Moglog-Releases/releases/latest"><img src="https://img.shields.io/github/v/release/tshivaneshk/Moglog-Releases?label=Release&color=10B981&style=flat-square" height="26" alt="Release" /></a>
 </p>
 
