@@ -209,5 +209,24 @@ void main() {
         throwsA(isA<BackupDecryptionException>()),
       );
     });
+
+    test('MOGLOG_TMDB_V1 encrypts and decrypts TMDB credential bound to UID', () async {
+      const sampleKey = '0123456789abcdef0123456789abcdef';
+      final env = await BackupCryptoEnvelope.encryptTmdbEnvelope(
+        apiKey: sampleKey,
+        uid: 'user_abc',
+      );
+      final decrypted = await BackupCryptoEnvelope.decryptTmdbEnvelope(
+        serialized: env,
+        uid: 'user_abc',
+      );
+      expect(decrypted, equals(sampleKey));
+
+      final wrongUid = await BackupCryptoEnvelope.decryptTmdbEnvelope(
+        serialized: env,
+        uid: 'other_user',
+      );
+      expect(wrongUid, isNull);
+    });
   });
 }

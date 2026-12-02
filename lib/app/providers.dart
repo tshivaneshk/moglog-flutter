@@ -277,7 +277,17 @@ class DramaController {
     ensureRealtimeListenerStarted();
 
     // Hydrate / preload Discover rails asynchronously off the critical startup path
-    if (_secure.getTmdbCredential().isNotEmpty) {
+    if (_cloud.isSignedIn()) {
+      unawaited(
+        _cloud.reconcileTmdbCredentialWithCloud().then((key) {
+          final hasKey = key.isNotEmpty;
+          ref.read(hasApiKeyProvider.notifier).state = hasKey;
+          if (hasKey) {
+            unawaited(loadDiscoverRails(forceRefresh: false));
+          }
+        }).catchError((_) {}),
+      );
+    } else if (_secure.getTmdbCredential().isNotEmpty) {
       unawaited(loadDiscoverRails(forceRefresh: false));
     }
   }
@@ -754,9 +764,10 @@ class DramaController {
 
   Future<void> saveTmdbApiKey(String key) async {
     await _secure.setTmdbCredential(key);
-    ref.read(hasApiKeyProvider.notifier).state =
-        _secure.getTmdbCredential().isNotEmpty;
-    if (_secure.getTmdbCredential().isNotEmpty) {
+    final hasKey = _secure.getTmdbCredential().isNotEmpty;
+    ref.read(hasApiKeyProvider.notifier).state = hasKey;
+    unawaited(_cloud.syncTmdbCredentialToCloud(_secure.getTmdbCredential()));
+    if (hasKey) {
       unawaited(loadDiscoverRails(forceRefresh: true));
     }
   }
@@ -1296,6 +1307,7 @@ class AuthController extends StateNotifier<AuthUiState> {
           );
           unawaited(fetchFromCloud().catchError((_) => null));
           unawaited(refreshWatchCircle());
+          unawaited(_reconcileAccountTmdbKey());
         }
       } finally {
         _isSigningInWithGoogle = false;
@@ -1318,7 +1330,21 @@ class AuthController extends StateNotifier<AuthUiState> {
       );
     }
     await syncToCloud();
+    await _reconcileAccountTmdbKey();
     await refreshWatchCircle(forceRefresh: true);
+  }
+
+  Future<void> _reconcileAccountTmdbKey() async {
+    try {
+      final resolved = await _cloud.reconcileTmdbCredentialWithCloud();
+      final hasKey = resolved.isNotEmpty;
+      ref.read(hasApiKeyProvider.notifier).state = hasKey;
+      if (hasKey) {
+        unawaited(
+          ref.read(dramaControllerProvider).loadDiscoverRails(forceRefresh: false),
+        );
+      }
+    } catch (_) {}
   }
 
   Future<void> cancelCreateCloudAccount() async {
@@ -1341,6 +1367,9 @@ class AuthController extends StateNotifier<AuthUiState> {
     if (Firebase.apps.isNotEmpty) {
       await FirebaseAuth.instance.signOut();
     }
+    // Clear account-synced TMDB credential so guests/next user start clean
+    await ref.read(secureStoreProvider).setTmdbCredential('');
+    ref.read(hasApiKeyProvider.notifier).state = false;
     _circle.stopListeningForCircleMembers();
     state = const AuthUiState();
   }

@@ -455,6 +455,68 @@ class CloudSyncRepository {
     });
   }
 
+  Future<void> syncTmdbCredentialToCloud(String apiKey) async {
+    final user = currentUser;
+    final fs = _firestore;
+    if (user == null || fs == null) return;
+    final secretsRef = fs
+        .collection('users')
+        .doc(user.uid)
+        .collection('private')
+        .doc('secrets');
+    final clean = apiKey.trim();
+    if (clean.isEmpty) {
+      try {
+        await secretsRef.delete();
+      } catch (_) {}
+      return;
+    }
+    if (!BackupCryptoEnvelope.isValidTmdbCredential(clean)) return;
+    final envelope = await BackupCryptoEnvelope.encryptTmdbEnvelope(
+      apiKey: clean,
+      uid: user.uid,
+    );
+    await secretsRef.set({
+      'tmdbEnvelope': envelope,
+      'updatedAt': DateTime.now().millisecondsSinceEpoch,
+    });
+  }
+
+  Future<String> reconcileTmdbCredentialWithCloud() async {
+    final user = currentUser;
+    final fs = _firestore;
+    final localKey = secureStore.getTmdbCredential();
+    if (user == null || fs == null) return localKey;
+
+    final secretsRef = fs
+        .collection('users')
+        .doc(user.uid)
+        .collection('private')
+        .doc('secrets');
+    try {
+      final snap = await secretsRef.get();
+      if (snap.exists) {
+        final envStr = snap.data()?['tmdbEnvelope'] as String? ?? '';
+        if (envStr.isNotEmpty) {
+          final decrypted = await BackupCryptoEnvelope.decryptTmdbEnvelope(
+            serialized: envStr,
+            uid: user.uid,
+          );
+          if (decrypted != null && BackupCryptoEnvelope.isValidTmdbCredential(decrypted)) {
+            if (decrypted != localKey) {
+              await secureStore.setTmdbCredential(decrypted);
+            }
+            return decrypted;
+          }
+        }
+      }
+      if (localKey.isNotEmpty) {
+        await syncTmdbCredentialToCloud(localKey);
+      }
+    } catch (_) {}
+    return secureStore.getTmdbCredential();
+  }
+
   Future<int> fetchRemoteLastSyncedAt() async {
     final user = currentUser;
     final fs = _firestore;
@@ -491,6 +553,7 @@ class CloudSyncRepository {
 
     await deleteSubcollection(fs.collection('users').doc(uid).collection('backup'));
     await deleteSubcollection(fs.collection('users').doc(uid).collection('friends'));
+    await deleteSubcollection(fs.collection('users').doc(uid).collection('private'));
     await deleteSubcollection(
       fs.collection('social_profiles').doc(uid).collection('circle_members'),
     );

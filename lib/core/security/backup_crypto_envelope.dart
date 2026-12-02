@@ -296,6 +296,96 @@ class BackupCryptoEnvelope {
     return jsonEncode(envelope.toJson());
   }
 
+  static const String tmdbEnvelopeFormat = 'MOGLOG_TMDB_V1';
+  static const int tmdbEnvelopeIterations = 100000;
+
+  static Future<String> encryptTmdbEnvelope({
+    required String apiKey,
+    required String uid,
+  }) async {
+    final clean = apiKey.trim();
+    if (clean.isEmpty) {
+      throw ArgumentError('API key must not be blank');
+    }
+    final rng = Random.secure();
+    final salt = List<int>.generate(_saltBytes, (_) => rng.nextInt(256));
+    final iv = List<int>.generate(_ivBytes, (_) => rng.nextInt(256));
+    final secretKey = await _deriveKey(
+      'moglog-account-secret:v1:$uid',
+      salt,
+      tmdbEnvelopeIterations,
+    );
+    final cipher = AesGcm.with256bits();
+    final aad = utf8.encode('moglog-tmdb:v1:uid=$uid');
+    final box = await cipher.encrypt(
+      utf8.encode(clean),
+      secretKey: secretKey,
+      nonce: iv,
+      aad: aad,
+    );
+    final combined = <int>[...box.cipherText, ...box.mac.bytes];
+    return jsonEncode({
+      'format': tmdbEnvelopeFormat,
+      'kdf': BackupEnvelopePayload.kdfAlgo,
+      'kdfIterations': tmdbEnvelopeIterations,
+      'salt': base64Encode(salt),
+      'iv': base64Encode(iv),
+      'ciphertext': base64Encode(combined),
+      'uid': uid,
+    });
+  }
+
+  static Future<String?> decryptTmdbEnvelope({
+    required String serialized,
+    required String uid,
+  }) async {
+    try {
+      final decoded = jsonDecode(serialized);
+      if (decoded is! Map<String, dynamic>) return null;
+      if (decoded['format'] != tmdbEnvelopeFormat || decoded['uid'] != uid) {
+        return null;
+      }
+      final iterations =
+          (decoded['kdfIterations'] as num?)?.toInt() ?? tmdbEnvelopeIterations;
+      if (iterations < 10000 || iterations > 1000000) return null;
+      final salt = base64Decode(decoded['salt'] as String? ?? '');
+      final iv = base64Decode(decoded['iv'] as String? ?? '');
+      final combined = base64Decode(decoded['ciphertext'] as String? ?? '');
+      const tagBytes = 16;
+      if (combined.length <= tagBytes) return null;
+      final cipherText = combined.sublist(0, combined.length - tagBytes);
+      final macBytes = combined.sublist(combined.length - tagBytes);
+      final secretKey = await _deriveKey(
+        'moglog-account-secret:v1:$uid',
+        salt,
+        iterations,
+      );
+      final cipher = AesGcm.with256bits();
+      final aad = utf8.encode('moglog-tmdb:v1:uid=$uid');
+      final box = SecretBox(cipherText, nonce: iv, mac: Mac(macBytes));
+      final plainBytes = await cipher.decrypt(
+        box,
+        secretKey: secretKey,
+        aad: aad,
+      );
+      final plain = utf8.decode(plainBytes).trim();
+      return plain.isNotEmpty ? plain : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static bool isValidTmdbCredential(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return false;
+    if (trimmed.toLowerCase() == 'b30d871ab7f51c18054f0e6d0921da16') {
+      return false;
+    }
+    return RegExp(r'^[a-fA-F0-9]{32}$').hasMatch(trimmed) ||
+        RegExp(r'^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$')
+            .hasMatch(trimmed);
+  }
+
   static BackupEnvelopePayload? parseEnvelopeOrNull(String rawJson) {
     final trimmed = rawJson.trimLeft();
     if (!trimmed.startsWith('{')) return null;
