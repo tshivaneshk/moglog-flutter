@@ -29,7 +29,7 @@
 | Platform | Link |
 | --- | --- |
 | **Android APK & iOS IPA** | [GitHub Releases (`Moglog-Releases`)](https://github.com/tshivaneshk/Moglog-Releases/releases/latest) |
-| **Web Companion (PWA)** | [moglog-web.vercel.app](https://moglog-web.vercel.app) |
+| **Web Companion (PWA)** | [moglog-web.vercel.app](https://moglog-web.vercel.app) · [Source (`tshivaneshk/moglog-web`)](https://github.com/tshivaneshk/moglog-web) |
 | **Browser Auto-Tracker Extension** | [Moglog Companion (MV3)](https://github.com/tshivaneshk/moglog-web/tree/main/extension) |
 | **Documentation & Setup Guide** | [moglog-instructions.vercel.app](https://moglog-instructions.vercel.app) |
 
