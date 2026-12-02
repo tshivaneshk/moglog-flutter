@@ -80,7 +80,7 @@ jobs:
           zip -r -q Moglog-unsigned.ipa Payload
 
       - name: Upload Unsigned IPA Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Moglog-unsigned-ipa
           path: build/ios/ipa/Moglog-unsigned.ipa
