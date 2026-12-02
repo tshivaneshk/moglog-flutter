@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/tshivaneshk/moglog-flutter/security/advisories/new
+    about: Privately disclose security or privacy issues — never open a public issue.
+  - name: Documentation & Setup Guide
+    url: https://moglog-instructions.vercel.app
+    about: Read the 7-step TMDB API key guide, iOS AltStore setup, and FAQ.
+  - name: Community Discussions & Questions
+    url: https://github.com/tshivaneshk/Moglog-Releases/discussions
+    about: Ask questions, share feedback, and discuss ideas with the community.
