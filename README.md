@@ -19,7 +19,6 @@
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" height="26" alt="License: MIT" /></a>&nbsp;
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Policy-2E7D52.svg?style=flat-square" height="26" alt="Security Policy" /></a>&nbsp;
-  <a href="https://github.com/sponsors/tshivaneshk"><img src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white" height="26" alt="GitHub Sponsors" /></a>&nbsp;
   <a href="https://buymeacoffee.com/tshivaneshk"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" height="26" alt="Buy Me a Coffee" /></a>
 </p>
 
@@ -122,13 +121,11 @@ flutter build apk --release
 
 ---
 
-## Support & Sponsor
+## Support
 
 Moglog is **100% free, open-source, and ad-free**. If Moglog makes tracking your favorite shows more enjoyable, consider supporting ongoing development, hosting, and mobile releases:
 
-- **GitHub Sponsors:** [Sponsor `@tshivaneshk` on GitHub](https://github.com/sponsors/tshivaneshk)
 - **Buy Me a Coffee:** [buymeacoffee.com/tshivaneshk](https://buymeacoffee.com/tshivaneshk)
-- **Ko-fi:** [ko-fi.com/tshivaneshk](https://ko-fi.com/tshivaneshk)
 - **Star the repo:** Starring the repository and sharing Moglog with friends helps a ton!
 
 ---
