@@ -36,7 +36,7 @@ dependencies:
   share_plus: ^13.0.0
   url_launcher: ^6.3.1
   image_picker: ^1.1.2
-  lucide_icons_flutter: ^3.1.9
+  lucide_icons_flutter: ^4.0.5
   permission_handler: ^11.4.0
   package_info_plus: ^10.0.0
   intl: ^0.20.2
