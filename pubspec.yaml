@@ -51,6 +51,7 @@ flutter:
   assets:
     - assets/images/app_logo.png
     - assets/images/app_logo2.png
+    - assets/images/bmc_qr.png
   fonts:
     - family: Inter
       fonts:

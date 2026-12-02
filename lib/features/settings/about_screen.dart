@@ -533,7 +533,103 @@ class _AboutScreenState extends State<AboutScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                // Section 3: Privacy & Legal
+                // Section 3: Support Moglog (Buy Me a Coffee)
+                IosGroupedSection(
+                  header: 'Support Development',
+                  footer:
+                      'Moglog is free, open-source, and ad-free. Scan or tap above to support development.',
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      color: c.elevatedSurface,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 18,
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: c.separator,
+                                width: 1,
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.asset(
+                                'assets/images/bmc_qr.png',
+                                width: 164,
+                                height: 164,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Semantics(
+                            button: true,
+                            label: 'Buy me a coffee',
+                            child: Material(
+                              color: const Color(0xFFFFDD00),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: const BorderSide(
+                                  color: Color(0xFF000000),
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () => launchUrl(
+                                  Uri.parse(
+                                    'https://www.buymeacoffee.com/tshivaneshk',
+                                  ),
+                                  mode: LaunchMode.externalApplication,
+                                ),
+                                child: const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                    vertical: 11,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '☕',
+                                        style: TextStyle(fontSize: 17),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text(
+                                        'Buy me a coffee',
+                                        style: TextStyle(
+                                          color: Color(0xFF000000),
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.2,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'buymeacoffee.com/tshivaneshk',
+                            style: t.caption.copyWith(color: c.secondaryLabel),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                // Section 4: Privacy & Legal
                 IosGroupedSection(
                   header: 'Privacy & Legal',
                   footer: 'Uses the TMDB API; not endorsed by TMDB.',
