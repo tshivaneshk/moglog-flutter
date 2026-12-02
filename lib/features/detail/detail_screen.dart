@@ -1559,7 +1559,7 @@ class _BingeCalculatorCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${estimate.remainingEpisodes} episodes remaining (~$runtimeMinutes min/ep)',
+            '${estimate.remainingEpisodes} ${estimate.remainingEpisodes == 1 ? 'episode' : 'episodes'} remaining ($runtimeMinutes min/ep)',
             style: t.caption.copyWith(color: c.secondaryLabel),
           ),
           const SizedBox(height: 12),

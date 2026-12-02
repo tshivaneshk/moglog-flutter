@@ -436,20 +436,33 @@ class TmdbApi {
       }
     }
 
-    // Episode runtime
-    var epRuntime = 45;
+    // Dynamic episode runtime: average episode_run_time if present,
+    // then last_episode_to_air.runtime, then next_episode_to_air.runtime, else 45.
+    final nextEp = dto['next_episode_to_air'] as Map<String, dynamic>?;
+    final lastEp = dto['last_episode_to_air'] as Map<String, dynamic>?;
+
+    var epRuntime = 0;
     final runtimes = dto['episode_run_time'];
     if (runtimes is List) {
+      final validRuntimes = <int>[];
       for (final r in runtimes) {
         final val = (r as num?)?.toInt() ?? 0;
-        if (val > 0) {
-          epRuntime = val;
-          break;
-        }
+        if (val > 0) validRuntimes.add(val);
+      }
+      if (validRuntimes.isNotEmpty) {
+        epRuntime = (validRuntimes.reduce((a, b) => a + b) / validRuntimes.length)
+            .round();
       }
     }
-
-    final nextEp = dto['next_episode_to_air'] as Map<String, dynamic>?;
+    if (epRuntime <= 0) {
+      epRuntime = (lastEp?['runtime'] as num?)?.toInt() ?? 0;
+    }
+    if (epRuntime <= 0) {
+      epRuntime = (nextEp?['runtime'] as num?)?.toInt() ?? 0;
+    }
+    if (epRuntime <= 0) {
+      epRuntime = 45;
+    }
 
     return DramaExtraDetails(
       trailerKey: trailerKey,
