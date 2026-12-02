@@ -3,9 +3,15 @@ name: Build iOS Unsigned IPA
 on:
   push:
     branches: [ main ]
+    paths-ignore: [ "**.md", "docs/**" ]
   pull_request:
     branches: [ main ]
+    paths-ignore: [ "**.md", "docs/**" ]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -57,6 +63,16 @@ jobs:
               echo "Configured GIDClientID."
             fi
           fi
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/.cocoapods
+          key: ${{ runner.os }}-pods-${{ hashFiles('pubspec.lock', 'ios/Podfile') }}
+          restore-keys: |
+            ${{ runner.os }}-pods-
 
       - name: Install dependencies
         run: |
