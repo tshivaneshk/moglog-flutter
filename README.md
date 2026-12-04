@@ -5,7 +5,7 @@
 <h1>Moglog</h1>
 
 <p>
-  <strong>A fast, privacy-first, open-source TV show, K-drama &amp; anime tracker built with Flutter (<code>com.skech.moglog</code>) for Android &amp; iOS.</strong><br/>
+  <strong>A fast, privacy-first TV show, K-drama &amp; anime tracker built with Flutter (<code>com.skech.moglog</code>) for Android &amp; iOS.</strong><br/>
   Engineered by <strong>SKECH by T Shivanesh Kumar</strong>.
 </p>
 
@@ -122,7 +122,7 @@ flutter build apk --release
 
 ## Support
 
-Moglog is **100% free, open-source, and ad-free**. If Moglog makes tracking your favorite shows more enjoyable, consider supporting ongoing development, hosting, and mobile releases:
+Moglog is **100% free and ad-free**. If Moglog makes tracking your favorite shows more enjoyable, consider supporting ongoing development, hosting, and mobile releases:
 
 - **Buy Me a Coffee:** [buymeacoffee.com/tshivaneshk](https://buymeacoffee.com/tshivaneshk)
 - **Star the repo:** Starring the repository and sharing Moglog with friends helps a ton!

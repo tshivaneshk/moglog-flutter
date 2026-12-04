@@ -330,7 +330,7 @@ class _AboutScreenState extends State<AboutScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Clean, private drama & TV tracker · Open Source (MIT)',
+                        'Clean, private drama & TV tracker · MIT License',
                         textAlign: TextAlign.center,
                         style: t.caption.copyWith(color: c.secondaryLabel),
                       ),
@@ -355,7 +355,7 @@ class _AboutScreenState extends State<AboutScreen> {
                       ),
                     ),
                     IosGroupedRow(
-                      title: 'Open-Source Repository (MIT)',
+                      title: 'Source Repository (MIT)',
                       subtitle: 'Browse source code & contribute on GitHub',
                       icon: MoglogIcons.sparkles,
                       iconBackground: c.statusPlanned,
@@ -537,7 +537,7 @@ class _AboutScreenState extends State<AboutScreen> {
                 IosGroupedSection(
                   header: 'Support Development',
                   footer:
-                      'Moglog is free, open-source, and ad-free. Scan or tap above to support development.',
+                      'Moglog is free and ad-free. Scan or tap above to support development.',
                   children: [
                     Container(
                       width: double.infinity,
