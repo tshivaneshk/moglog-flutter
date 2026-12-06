@@ -16,7 +16,7 @@
 </p>
 
 <p>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" height="26" alt="License: MIT" /></a>&nbsp;
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Moglog%20Public%20Source%201.0-blue.svg?style=flat-square" height="26" alt="License: Moglog Public Source License 1.0" /></a>&nbsp;
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Security-Policy-2E7D52.svg?style=flat-square" height="26" alt="Security Policy" /></a>&nbsp;
   <a href="https://buymeacoffee.com/tshivaneshk"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black" height="26" alt="Buy Me a Coffee" /></a>
 </p>
@@ -131,14 +131,14 @@ Moglog is **100% free and ad-free**. If Moglog makes tracking your favorite show
 
 ## Contributing & Community
 
-Contributions, bug reports, and feature ideas are warmly welcomed!
+Moglog’s source is publicly viewable on GitHub under the Moglog Public Source License. Bug reports, feature suggestions, and pull requests are welcome.
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 - Please follow our [Code of Conduct](CODE_OF_CONDUCT.md) in all community spaces.
 - See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 ## License
 
-This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
+Moglog’s source is publicly viewable on GitHub under the **Moglog Public Source License 1.0** — see [LICENSE](LICENSE) for details. Earlier versions distributed under the MIT License retain their previously granted MIT permissions.
 
 ## Attribution
 
