@@ -1,8 +1,8 @@
 # Moglog Kotlin-to-Flutter Migration Audit
 
-- **Source Project (Read-Only):** `C:\Users\tshiv\AndroidStudioProjects\Moglog`
+- **Source Project (Read-Only):** Legacy Kotlin Moglog Android project (`com.skech.moglog`)
 - **Package / Application ID (Kotlin):** `com.skech.moglog` (Version `3.0.73`, `versionCode = 13`, `minSdk = 29`, `compileSdk = 35`, `targetSdk = 35`)
-- **Target Project (Flutter):** `D:\Antigravity\Moglog\moglog-flutter` (Distinct application ID proposed: `com.skech.moglog.flutter`)
+- **Target Project (Flutter):** `moglog-flutter` (Distinct application ID proposed: `com.skech.moglog.flutter`)
 - **Audit Scope:** Complete read-only audit of all Kotlin source files, Gradle configurations, AndroidManifest, XML configs, Firestore rules, resources, and unit tests.
 
 ---
@@ -311,7 +311,7 @@ Database name: `drama_db` (encrypted at rest via `sqlcipher-android` 4.6.1 with 
 
 ## 10. Audit Completeness & Verification Notes
 
-- Verified **zero modifications** to `C:\Users\tshiv\AndroidStudioProjects\Moglog`.
+- Verified **zero modifications** to the legacy Kotlin source project.
 - Verified **every Kotlin source file (65 files)**, Gradle build script, `AndroidManifest.xml`, `proguard-rules.pro`, `firestore.rules`, XML configs, and unit tests.
 - Noted dead/legacy code in Kotlin repo so we don't blindly port unused artifacts while preserving all data compatibility:
   - `WatchViewModel` & `shortcuts` table exist in DB/DI, while `WatchProvidersAndShortcutSection` currently ignores the `shortcut` parameter in favor of regional JustWatch/TMDB providers. We will preserve the `shortcuts` table in Drift for full schema completeness.

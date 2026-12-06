@@ -1,7 +1,7 @@
 # Moglog Kotlin-to-Flutter Migration Plan
 
-- **Source Project (Read-Only):** `C:\Users\tshiv\AndroidStudioProjects\Moglog` (`com.skech.moglog`, v3.0.73)
-- **Target Project (Flutter):** `D:\Antigravity\Moglog\moglog-flutter` (`com.skech.moglog.flutter`, v3.0.73+13)
+- **Source Project (Read-Only):** Legacy Kotlin Moglog Android project (`com.skech.moglog`, v3.0.73)
+- **Target Project (Flutter):** `moglog-flutter` (`com.skech.moglog.flutter`, v3.0.73+13)
 - **Target Platforms:** Android first (`minSdk = 29`, `compileSdk = 35/36`, `targetSdk = 35`), written platform-agnostically for straightforward iOS support.
 
 ---

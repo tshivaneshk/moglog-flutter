@@ -1,11 +1,11 @@
 # Changelog — Moglog Flutter Rewrite
 
-All notable changes to the Flutter migration of Moglog (`D:\Antigravity\Moglog\moglog-flutter`) are recorded in this file.
+All notable changes to the Flutter migration of Moglog (`moglog-flutter`) are recorded in this file.
 
 ## [Unreleased]
 
 ### Phase 1 — Read-Only Kotlin App Audit
-- Audited the entire Kotlin Moglog v3.0.73 codebase (`C:\Users\tshiv\AndroidStudioProjects\Moglog`) in strictly read-only mode.
+- Audited the entire Kotlin Moglog v3.0.73 codebase in strictly read-only mode.
 - Produced `docs/MIGRATION_AUDIT.md` covering all 13 screens, dialogs/sheets, navigation graph, Room v7 / SQLCipher / DataStore / Firestore data layer, `MOGLOG_ENC_V1` E2E encryption specification, Watch Circle social protocol, 13-tier Prestige Stats & Wrapped card generator, background workers, notifications, design tokens, assets, library mappings, and Android-specific platform channel requirements.
 
 ## [3.1.2] - 2026-11-26

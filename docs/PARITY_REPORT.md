@@ -1,7 +1,7 @@
 # Moglog Flutter Migration Parity Report
 
-- **Source Project (Read-Only):** `C:\Users\tshiv\AndroidStudioProjects\Moglog` (`com.skech.moglog`, v3.0.73+13)
-- **Target Project (Flutter):** `D:\Antigravity\Moglog\moglog-flutter` (`com.skech.moglog`, v3.1.0+14 — official signed in-place upgrade)
+- **Source Project (Read-Only):** Legacy Kotlin Moglog Android project (`com.skech.moglog`, v3.0.73+13)
+- **Target Project (Flutter):** `moglog-flutter` (`com.skech.moglog`, v3.1.0+14 — official signed in-place upgrade)
 - **Static Analysis (`flutter analyze`):** **0 issues**
 - **Automated Tests (`flutter test`):** **29 / 29 passing** (unit tests for `MOGLOG_ENC_V1` crypto compatibility, library filtering/sorting/LWW merge, CSV injection defense & TV Time/Trakt parsing, airing countdowns, season breakdown, binge calculator, 13 Prestige Tiers, Taste Blend, Watch Circle code generator, version checker, share text formatter, poster URL normalization, SQLite schema CRUD + 30-day Recycle Bin purge, and widget tests for key screens).
 - **Kotlin Repository Safety (`git status`):** Verified **0 changes** (clean working tree).
