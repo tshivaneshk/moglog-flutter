@@ -399,6 +399,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       filterState: filterState,
     );
     final randomPool = filtered;
+    final showRandomPicker = randomPool.length >= 2 &&
+        (selectedStatus != 'All' ||
+            selectedShelf != null ||
+            !filterState.isDefault ||
+            searchQuery.trim().isNotEmpty);
 
     final availableGenres = <String>{
       ...kPresetGenres,
@@ -587,7 +592,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       ? null
                       : buildPinnedControls(collapsed),
                   trailingActions: [
-                  if (randomPool.length >= 2)
+                  if (showRandomPicker)
                     IosCircleIconButton(
                       icon: MoglogIcons.dices,
                       tooltip: 'Random pick (${randomPool.length} shown)',
