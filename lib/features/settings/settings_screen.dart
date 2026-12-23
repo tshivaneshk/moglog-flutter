@@ -38,7 +38,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _headerCollapsed = ValueNotifier<bool>(false);
-  String _versionName = '3.2.1';
+  String _versionName = '3.2.2';
   String _cachedAvatarBase64 = '';
   MemoryImage? _cachedAvatarImage;
 

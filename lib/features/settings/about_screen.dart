@@ -71,7 +71,7 @@ class _AboutScreenState extends State<AboutScreen> {
 
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _headerCollapsed = ValueNotifier<bool>(false);
-  String _versionName = '3.2.1';
+  String _versionName = '3.2.2';
   _UpdateCheckState _updateState = const _UpdateIdle();
   int? _totalDownloads;
 

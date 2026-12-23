@@ -8,6 +8,11 @@ All notable changes to the Flutter migration of Moglog (`moglog-flutter`) are re
 - Audited the entire Kotlin Moglog v3.0.73 codebase in strictly read-only mode.
 - Produced `docs/MIGRATION_AUDIT.md` covering all 13 screens, dialogs/sheets, navigation graph, Room v7 / SQLCipher / DataStore / Firestore data layer, `MOGLOG_ENC_V1` E2E encryption specification, Watch Circle social protocol, 13-tier Prestige Stats & Wrapped card generator, background workers, notifications, design tokens, assets, library mappings, and Android-specific platform channel requirements.
 
+## [3.2.2] - 2026-12-23
+### Changed
+- **Context-Aware Random Picker:** The Library random selector now picks strictly from the currently displayed list (`filtered`), honoring active status tabs, custom shelves, Top 4 Favorites, search queries, and sort/filter selections whenever 2 or more shows are shown.
+- **Release Metadata:** Bumped version to `3.2.2+23` and updated fallback version labels in Settings and About.
+
 ## [3.2.1] - 2026-12-23
 ### Performance & Polish
 - **Zero-Jank Collapsing Headers:** Replaced full-screen `setState` header-collapse rebuilds with scoped `ValueNotifier<bool>` + `ValueListenableBuilder` across Library, Discover, Statistics, Settings, and About screens (matching Detail and Shell Tab Bar).

@@ -385,12 +385,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final filterState = ref.watch(libraryFilterStateProvider);
 
     final activeDramas = allDramas.where((d) => !d.isDeleted).toList();
-    final plannedDramas =
-        activeDramas.where((d) => d.status == 'Planned').toList();
-    final doneDramas = activeDramas.where((d) => d.status == 'Done').toList();
-    final randomPool = selectedStatus == 'Planned'
-        ? plannedDramas
-        : (selectedStatus == 'Done' ? doneDramas : const <Drama>[]);
     final watchingDramas = activeDramas
         .where((d) => d.status == 'Watching')
         .toList()
@@ -404,6 +398,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       searchQuery: searchQuery,
       filterState: filterState,
     );
+    final randomPool = filtered;
 
     final availableGenres = <String>{
       ...kPresetGenres,
@@ -592,12 +587,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       ? null
                       : buildPinnedControls(collapsed),
                   trailingActions: [
-                  if ((selectedStatus == 'Planned' ||
-                          selectedStatus == 'Done') &&
-                      randomPool.length >= 2)
+                  if (randomPool.length >= 2)
                     IosCircleIconButton(
                       icon: MoglogIcons.dices,
-                      tooltip: 'Random Picker ($selectedStatus)',
+                      tooltip: 'Random pick (${randomPool.length} shown)',
                       tint: c.accentText,
                       onTap: () {
                         final pick = randomPool[
