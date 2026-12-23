@@ -70,8 +70,8 @@ class _AboutScreenState extends State<AboutScreen> {
   static int _cachedDownloadsAtMs = 0;
 
   final ScrollController _scrollController = ScrollController();
-  bool _headerCollapsed = false;
-  String _versionName = '3.2.0';
+  final ValueNotifier<bool> _headerCollapsed = ValueNotifier<bool>(false);
+  String _versionName = '3.2.1';
   _UpdateCheckState _updateState = const _UpdateIdle();
   int? _totalDownloads;
 
@@ -92,15 +92,16 @@ class _AboutScreenState extends State<AboutScreen> {
 
   void _onScroll() {
     final offset = _scrollController.offset;
-    if (!_headerCollapsed && offset > 48) {
-      setState(() => _headerCollapsed = true);
-    } else if (_headerCollapsed && offset < 14) {
-      setState(() => _headerCollapsed = false);
+    if (!_headerCollapsed.value && offset > 48) {
+      _headerCollapsed.value = true;
+    } else if (_headerCollapsed.value && offset < 14) {
+      _headerCollapsed.value = false;
     }
   }
 
   @override
   void dispose() {
+    _headerCollapsed.dispose();
     _scrollController.dispose();
     _dio.close();
     super.dispose();
@@ -274,13 +275,16 @@ class _AboutScreenState extends State<AboutScreen> {
       backgroundColor: c.background,
       body: Column(
         children: [
-          IosLargeTitleHeader(
-            title: 'About',
-            collapsed: _headerCollapsed,
-            leadingActions: IosCircleIconButton(
-              icon: MoglogIcons.chevronLeft,
-              tooltip: 'Back',
-              onTap: widget.onBack,
+          ValueListenableBuilder<bool>(
+            valueListenable: _headerCollapsed,
+            builder: (context, collapsed, _) => IosLargeTitleHeader(
+              title: 'About',
+              collapsed: collapsed,
+              leadingActions: IosCircleIconButton(
+                icon: MoglogIcons.chevronLeft,
+                tooltip: 'Back',
+                onTap: widget.onBack,
+              ),
             ),
           ),
           Expanded(

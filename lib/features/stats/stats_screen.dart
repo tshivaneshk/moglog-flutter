@@ -47,7 +47,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
     with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
   late final AnimationController _chartAnimCtrl;
-  bool _headerCollapsed = false;
+  final ValueNotifier<bool> _headerCollapsed = ValueNotifier<bool>(false);
 
   @override
   void initState() {
@@ -61,15 +61,16 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
 
   void _onScroll() {
     final offset = _scrollController.offset;
-    if (!_headerCollapsed && offset > 56) {
-      setState(() => _headerCollapsed = true);
-    } else if (_headerCollapsed && offset < 16) {
-      setState(() => _headerCollapsed = false);
+    if (!_headerCollapsed.value && offset > 56) {
+      _headerCollapsed.value = true;
+    } else if (_headerCollapsed.value && offset < 16) {
+      _headerCollapsed.value = false;
     }
   }
 
   @override
   void dispose() {
+    _headerCollapsed.dispose();
     _scrollController.dispose();
     _chartAnimCtrl.dispose();
     super.dispose();
@@ -346,25 +347,28 @@ class _StatsScreenState extends ConsumerState<StatsScreen>
         backgroundColor: c.background,
         body: Column(
           children: [
-            IosLargeTitleHeader(
-              title: 'Statistics',
-              collapsed: _headerCollapsed,
-              trailingActions: snap.activeDramas.isNotEmpty
-                  ? [
-                      IosCircleIconButton(
-                        icon: MoglogIcons.download,
-                        tooltip: 'Save Wrapped Card to Gallery',
-                        tint: personaInk,
-                        onTap: () => _saveWrappedToGallery(snap),
-                      ),
-                      IosCircleIconButton(
-                        icon: MoglogIcons.share,
-                        tooltip: 'Share Moglog Wrapped',
-                        tint: personaInk,
-                        onTap: () => _shareWrappedCard(snap),
-                      ),
-                    ]
-                  : null,
+            ValueListenableBuilder<bool>(
+              valueListenable: _headerCollapsed,
+              builder: (context, collapsed, _) => IosLargeTitleHeader(
+                title: 'Statistics',
+                collapsed: collapsed,
+                trailingActions: snap.activeDramas.isNotEmpty
+                    ? [
+                        IosCircleIconButton(
+                          icon: MoglogIcons.download,
+                          tooltip: 'Save Wrapped Card to Gallery',
+                          tint: personaInk,
+                          onTap: () => _saveWrappedToGallery(snap),
+                        ),
+                        IosCircleIconButton(
+                          icon: MoglogIcons.share,
+                          tooltip: 'Share Moglog Wrapped',
+                          tint: personaInk,
+                          onTap: () => _shareWrappedCard(snap),
+                        ),
+                      ]
+                    : null,
+              ),
             ),
             Expanded(
               child: snap.activeDramas.isEmpty

@@ -39,7 +39,7 @@ class LibraryScreen extends ConsumerStatefulWidget {
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final ScrollController _scrollController = ScrollController();
   late final TextEditingController _searchController;
-  bool _headerCollapsed = false;
+  final ValueNotifier<bool> _headerCollapsed = ValueNotifier<bool>(false);
   bool _multiSelectMode = false;
   final Set<int> _selectedIds = {};
 
@@ -55,15 +55,29 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   void _onScroll() {
     final offset = _scrollController.offset;
-    if (!_headerCollapsed && offset > 56) {
-      setState(() => _headerCollapsed = true);
-    } else if (_headerCollapsed && offset < 16) {
-      setState(() => _headerCollapsed = false);
+    if (!_headerCollapsed.value && offset > 56) {
+      _headerCollapsed.value = true;
+    } else if (_headerCollapsed.value && offset < 16) {
+      _headerCollapsed.value = false;
+    }
+  }
+
+  void _scrollToTopSmooth() {
+    if (!_scrollController.hasClients || _scrollController.offset <= 0) return;
+    if (context.reduceMotion) {
+      _scrollController.jumpTo(0);
+    } else {
+      _scrollController.animateTo(
+        0,
+        duration: MoglogMotion.standard,
+        curve: MoglogMotion.curve,
+      );
     }
   }
 
   @override
   void dispose() {
+    _headerCollapsed.dispose();
     _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
@@ -428,8 +442,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final gridAspectRatio =
         textScale > 1.3 ? (0.58 / textScale.clamp(1.0, 1.32)) : 0.58;
 
-    final pinnedControls = activeDramas.isEmpty
-        ? null
+    Widget buildPinnedControls(bool collapsed) => activeDramas.isEmpty
+        ? const SizedBox.shrink()
         : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -446,7 +460,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           ref
                               .read(librarySearchQueryProvider.notifier)
                               .state = v;
-                          setState(() {});
                         },
                       ),
                     ),
@@ -461,10 +474,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           ref
                               .read(librarySelectedStatusProvider.notifier)
                               .state = _statuses[i];
-                          if (_scrollController.hasClients &&
-                              _scrollController.offset > 0) {
-                            _scrollController.jumpTo(0);
-                          }
+                          _scrollToTopSmooth();
                         },
                       ),
                     ),
@@ -476,7 +486,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   placeholder: 'Search your library',
                   onChanged: (v) {
                     ref.read(librarySearchQueryProvider.notifier).state = v;
-                    setState(() {});
                   },
                 ),
                 const SizedBox(height: 8),
@@ -486,14 +495,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   onSelected: (i) {
                     ref.read(librarySelectedStatusProvider.notifier).state =
                         _statuses[i];
-                    if (_scrollController.hasClients &&
-                        _scrollController.offset > 0) {
-                      _scrollController.jumpTo(0);
-                    }
+                    _scrollToTopSmooth();
                   },
                 ),
               ],
-              if (!_headerCollapsed || selectedShelf != null) ...[
+              if (!collapsed || selectedShelf != null) ...[
                 const SizedBox(height: 8),
                 SizedBox(
                   height: shelfRailHeight,
@@ -577,11 +583,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 ],
               )
             else
-              IosLargeTitleHeader(
-                title: 'Library',
-                collapsed: _headerCollapsed,
-                bottomContent: pinnedControls,
-                trailingActions: [
+              ValueListenableBuilder<bool>(
+                valueListenable: _headerCollapsed,
+                builder: (context, collapsed, _) => IosLargeTitleHeader(
+                  title: 'Library',
+                  collapsed: collapsed,
+                  bottomContent: activeDramas.isEmpty
+                      ? null
+                      : buildPinnedControls(collapsed),
+                  trailingActions: [
                   if ((selectedStatus == 'Planned' ||
                           selectedStatus == 'Done') &&
                       randomPool.length >= 2)
@@ -637,6 +647,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     onTap: widget.onNavigateToDiscover,
                   ),
                 ],
+              ),
               ),
             Expanded(
               child: activeDramas.isEmpty

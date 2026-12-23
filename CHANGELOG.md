@@ -8,6 +8,13 @@ All notable changes to the Flutter migration of Moglog (`moglog-flutter`) are re
 - Audited the entire Kotlin Moglog v3.0.73 codebase in strictly read-only mode.
 - Produced `docs/MIGRATION_AUDIT.md` covering all 13 screens, dialogs/sheets, navigation graph, Room v7 / SQLCipher / DataStore / Firestore data layer, `MOGLOG_ENC_V1` E2E encryption specification, Watch Circle social protocol, 13-tier Prestige Stats & Wrapped card generator, background workers, notifications, design tokens, assets, library mappings, and Android-specific platform channel requirements.
 
+## [3.2.1] - 2026-12-23
+### Performance & Polish
+- **Zero-Jank Collapsing Headers:** Replaced full-screen `setState` header-collapse rebuilds with scoped `ValueNotifier<bool>` + `ValueListenableBuilder` across Library, Discover, Statistics, Settings, and About screens (matching Detail and Shell Tab Bar).
+- **Search Input Responsiveness:** Removed redundant `setState(() {})` calls on every keystroke in Library and Discover search bars, avoiding double rebuilds while typing.
+- **Smoother Navigation & Tab Switching:** Added smooth animated scroll-to-top (respecting `disableAnimations`) when switching status segments in Library.
+- **Release Metadata:** Bumped version to `3.2.1+22` and updated default version fallbacks in Settings and About.
+
 ## [3.1.2] - 2026-11-26
 ### Security & Reliability
 - **Enterprise Cryptography Upgrade:** Replaced legacy `flutter_secure_storage` v9 (`AES/CBC/PKCS7Padding`) with `flutter_secure_storage` v11 (`AES/GCM/NoPadding` + `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`) and seamless one-time on-device secret migration.

@@ -37,8 +37,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final ScrollController _scrollController = ScrollController();
-  bool _headerCollapsed = false;
-  String _versionName = '3.2.0';
+  final ValueNotifier<bool> _headerCollapsed = ValueNotifier<bool>(false);
+  String _versionName = '3.2.1';
   String _cachedAvatarBase64 = '';
   MemoryImage? _cachedAvatarImage;
 
@@ -55,15 +55,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _onScroll() {
     final offset = _scrollController.offset;
-    if (!_headerCollapsed && offset > 56) {
-      setState(() => _headerCollapsed = true);
-    } else if (_headerCollapsed && offset < 16) {
-      setState(() => _headerCollapsed = false);
+    if (!_headerCollapsed.value && offset > 56) {
+      _headerCollapsed.value = true;
+    } else if (_headerCollapsed.value && offset < 16) {
+      _headerCollapsed.value = false;
     }
   }
 
   @override
   void dispose() {
+    _headerCollapsed.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -137,9 +138,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         backgroundColor: c.background,
         body: Column(
           children: [
-            IosLargeTitleHeader(
-              title: 'Settings',
-              collapsed: _headerCollapsed,
+            ValueListenableBuilder<bool>(
+              valueListenable: _headerCollapsed,
+              builder: (context, collapsed, _) => IosLargeTitleHeader(
+                title: 'Settings',
+                collapsed: collapsed,
+              ),
             ),
             Expanded(
               child: ListView(
