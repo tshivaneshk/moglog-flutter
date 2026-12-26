@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 
-import '../../core/security/secure_store.dart';
 import '../../domain/model/drama.dart';
 import '../../domain/model/drama_extra_details.dart';
 
@@ -52,12 +51,11 @@ class TmdbApi {
     37: 'Western',
   };
 
-  final SecureStore secureStore;
   late final Dio _dio;
   final Map<int, _RawDetailEntry> _rawDetailCache = {};
   final Map<int, Future<Map<String, dynamic>?>> _inFlightDetails = {};
 
-  TmdbApi({required this.secureStore, Dio? dio}) {
+  TmdbApi({Dio? dio}) {
     _dio = dio ??
         Dio(
           BaseOptions(

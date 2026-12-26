@@ -19,7 +19,6 @@ class SettingsStore {
   static const String _keyShowLayoutSwitchInHome = 'show_layout_switch_in_home';
   static const String _keyAppLockEnabled = 'app_lock_enabled';
   static const String _keyAppLockTimeoutSec = 'app_lock_timeout_sec';
-  static const String _keyHideInRecents = 'hide_in_recents';
   static const String _keyEncryptedCloudBackup = 'encrypted_cloud_backup';
   static const String _keyEpisodeReminders = 'episode_reminders';
   static const String _keyLastSyncedAt = 'last_synced_at';
@@ -77,7 +76,6 @@ class SettingsStore {
     await setString(_keyLayoutMode);
     await setBool(_keyAppLockEnabled);
     await setInt(_keyAppLockTimeoutSec);
-    await setBool(_keyHideInRecents);
     await setBool(_keyEncryptedCloudBackup);
     await setBool(_keyEpisodeReminders);
     await setInt(_keyLastSyncedAt);
@@ -148,7 +146,6 @@ class SettingsStore {
       showLayoutSwitchInHome: p.getBool(_keyShowLayoutSwitchInHome) ?? true,
       appLockEnabled: p.getBool(_keyAppLockEnabled) ?? false,
       appLockTimeoutSeconds: p.getInt(_keyAppLockTimeoutSec) ?? 60,
-      hideInRecents: p.getBool(_keyHideInRecents) ?? false,
       encryptedCloudBackupEnabled: p.getBool(_keyEncryptedCloudBackup) ?? false,
       episodeRemindersEnabled: p.getBool(_keyEpisodeReminders) ?? false,
       lastSyncedAt: p.getInt(_keyLastSyncedAt) ?? 0,
@@ -223,12 +220,6 @@ class SettingsStore {
   Future<void> setAppLockTimeoutSeconds(int seconds) async {
     await _prefs?.setInt(_keyAppLockTimeoutSec, seconds);
     _state = _state.copyWith(appLockTimeoutSeconds: seconds);
-    _emit();
-  }
-
-  Future<void> setHideInRecents(bool enabled) async {
-    await _prefs?.setBool(_keyHideInRecents, enabled);
-    _state = _state.copyWith(hideInRecents: enabled);
     _emit();
   }
 

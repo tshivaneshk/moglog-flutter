@@ -14,7 +14,6 @@ import '../core/background/background_scheduler.dart';
 import '../core/celebration/show_completion_celebration.dart';
 import '../core/network/image_cache_manager.dart';
 import '../core/notifications/notification_service.dart';
-import '../core/platform/platform_bridge.dart';
 import '../core/security/backup_crypto_envelope.dart';
 import '../core/security/secure_store.dart';
 import '../data/local/app_database.dart';
@@ -41,7 +40,7 @@ final notificationServiceProvider =
     Provider<NotificationService>((ref) => NotificationService());
 
 final tmdbApiProvider = Provider<TmdbApi>(
-  (ref) => TmdbApi(secureStore: ref.watch(secureStoreProvider)),
+  (ref) => TmdbApi(),
 );
 
 final dramaRepositoryProvider = Provider<DramaRepositoryImpl>(
@@ -100,10 +99,6 @@ final allDramasProvider = StreamProvider<List<Drama>>(
 final currentDramasProvider = Provider<List<Drama>>(
   (ref) => ref.watch(allDramasProvider).valueOrNull ??
       ref.watch(dramaRepositoryProvider).getAllDramasSync(),
-);
-
-final hasApiKeyProvider = StateProvider<bool>(
-  (ref) => true,
 );
 
 final isInitialReadyProvider = StateProvider<bool>((ref) => true);
@@ -268,7 +263,6 @@ class DramaController {
 
   DramaRepositoryImpl get _repo => ref.read(dramaRepositoryProvider);
   SettingsStore get _settings => ref.read(settingsStoreProvider);
-  SecureStore get _secure => ref.read(secureStoreProvider);
   CloudSyncRepository get _cloud => ref.read(cloudSyncRepositoryProvider);
   WatchCircleRepository get _circle => ref.read(watchCircleRepositoryProvider);
 
@@ -747,16 +741,6 @@ class DramaController {
   Future<void> setDramaHiddenFromCircle(int dramaId, bool hidden) async {
     await _settings.setDramaHiddenFromCircle(dramaId, hidden);
     unawaited(_circle.publishMyActivity(_repo.getAllDramasSync()));
-  }
-
-  Future<void> saveTmdbApiKey(String key) async {
-    await _secure.setTmdbCredential(key);
-    final hasKey = _secure.getTmdbCredential().isNotEmpty;
-    ref.read(hasApiKeyProvider.notifier).state = hasKey;
-    unawaited(_cloud.syncTmdbCredentialToCloud(_secure.getTmdbCredential()));
-    if (hasKey) {
-      unawaited(loadDiscoverRails(forceRefresh: true));
-    }
   }
 
   void clearMetadataCache() {
@@ -1343,8 +1327,7 @@ class AuthController extends StateNotifier<AuthUiState> {
     if (Firebase.apps.isNotEmpty) {
       await FirebaseAuth.instance.signOut();
     }
-    // Clear any legacy local TMDB credential on sign-out
-    await ref.read(secureStoreProvider).setTmdbCredential('');
+    // Clear watch circle listener and auth state on sign-out
     _circle.stopListeningForCircleMembers();
     state = const AuthUiState();
   }
@@ -1602,12 +1585,5 @@ class AuthController extends StateNotifier<AuthUiState> {
 
 final authControllerProvider =
     StateNotifierProvider<AuthController, AuthUiState>((ref) => AuthController(ref));
-
-/// Keeps Android `FLAG_SECURE` cleared so screenshots and app switcher previews always work.
-Future<void> syncFlagSecure(AppSettings settings) async {
-  if (Platform.isAndroid) {
-    await PlatformBridge.setFlagSecure(false);
-  }
-}
 
 const Object _sentinel = Object();

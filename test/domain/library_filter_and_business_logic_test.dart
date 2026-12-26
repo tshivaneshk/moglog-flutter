@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moglog_flutter/core/security/secure_store.dart';
 import 'package:moglog_flutter/data/remote/watch_circle_repository.dart';
 import 'package:moglog_flutter/domain/logic/library_filter.dart';
 import 'package:moglog_flutter/domain/logic/season_progress.dart';
@@ -300,23 +299,6 @@ void main() {
       expect(
         optimizeTmdbImageUrl(base, targetWidthDp: 360, dpr: 2.0),
         'https://image.tmdb.org/t/p/w500/cast.jpg',
-      );
-    });
-
-    test('TMDB credential validator blocks compromised legacy key and validates v3/v4', () {
-      expect(
-        SecureStore.isValidTmdbCredentialFormat('b30d871ab7f51c18054f0e6d0921da16'),
-        isFalse,
-      );
-      expect(
-        SecureStore.isValidTmdbCredentialFormat('a1b2c3d4e5f60718293a4b5c6d7e8f90'),
-        isTrue,
-      );
-      expect(
-        SecureStore.isValidTmdbCredentialFormat(
-          'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxMjM0NTY3ODkwMTIzNDU2Nzg5MCJ9.abcdef1234567890abcdef',
-        ),
-        isTrue,
       );
     });
   });

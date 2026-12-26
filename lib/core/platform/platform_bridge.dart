@@ -68,13 +68,6 @@ class PlatformBridge {
     return null;
   }
 
-  static Future<void> setFlagSecure(bool enabled) async {
-    if (!Platform.isAndroid) return;
-    try {
-      await _channel.invokeMethod('setFlagSecure', {'enabled': enabled});
-    } catch (_) {}
-  }
-
   static Future<bool> isPackageInstalled(String packageName) async {
     if (!Platform.isAndroid || packageName.isEmpty) return false;
     try {

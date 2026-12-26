@@ -98,7 +98,6 @@ class AppSettings {
   final bool showLayoutSwitchInHome;
   final bool appLockEnabled;
   final int appLockTimeoutSeconds;
-  final bool hideInRecents;
   final bool encryptedCloudBackupEnabled;
   final bool episodeRemindersEnabled;
   final int lastSyncedAt;
@@ -128,7 +127,6 @@ class AppSettings {
     this.showLayoutSwitchInHome = true,
     this.appLockEnabled = false,
     this.appLockTimeoutSeconds = 60,
-    this.hideInRecents = false,
     this.encryptedCloudBackupEnabled = false,
     this.episodeRemindersEnabled = false,
     this.lastSyncedAt = 0,
@@ -153,7 +151,6 @@ class AppSettings {
     bool? showLayoutSwitchInHome,
     bool? appLockEnabled,
     int? appLockTimeoutSeconds,
-    bool? hideInRecents,
     bool? encryptedCloudBackupEnabled,
     bool? episodeRemindersEnabled,
     int? lastSyncedAt,
@@ -178,7 +175,6 @@ class AppSettings {
           showLayoutSwitchInHome ?? this.showLayoutSwitchInHome,
       appLockEnabled: appLockEnabled ?? this.appLockEnabled,
       appLockTimeoutSeconds: appLockTimeoutSeconds ?? this.appLockTimeoutSeconds,
-      hideInRecents: hideInRecents ?? this.hideInRecents,
       encryptedCloudBackupEnabled:
           encryptedCloudBackupEnabled ?? this.encryptedCloudBackupEnabled,
       episodeRemindersEnabled:

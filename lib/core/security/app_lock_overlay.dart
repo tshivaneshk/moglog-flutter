@@ -10,13 +10,11 @@ import '../design_system/theme.dart';
 class AppLockOverlay extends StatefulWidget {
   final bool appLockEnabled;
   final int timeoutSeconds;
-  final bool hideInRecents;
 
   const AppLockOverlay({
     super.key,
     required this.appLockEnabled,
     required this.timeoutSeconds,
-    required this.hideInRecents,
   });
 
   @override

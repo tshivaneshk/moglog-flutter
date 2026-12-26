@@ -35,7 +35,6 @@ class _MoglogAppState extends ConsumerState<MoglogApp> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await ref.read(dramaControllerProvider).initialize();
-      await syncFlagSecure(ref.read(currentSettingsProvider));
       ref.read(backgroundSchedulerProvider).start();
 
       final pending = await PlatformBridge.consumePendingDeepLink();
@@ -219,7 +218,6 @@ class _MoglogAppState extends ConsumerState<MoglogApp> {
               AppLockOverlay(
                 appLockEnabled: settings.appLockEnabled,
                 timeoutSeconds: settings.appLockTimeoutSeconds,
-                hideInRecents: false,
               ),
 
               // Startup Splash Overlay (fades out after >= 750ms + DB ready)

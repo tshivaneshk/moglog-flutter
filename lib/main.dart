@@ -33,11 +33,6 @@ Future<void> _migrateLegacyKotlinIfNeeded(
       return;
     }
 
-    final tmdb = (payload['tmdbCredential'] as String? ?? '').trim();
-    if (tmdb.isNotEmpty && secureStore.getUserTmdbCredentialOrEmpty().isEmpty) {
-      await secureStore.setTmdbCredential(tmdb);
-    }
-
     final backupPass = (payload['backupPassphrase'] as String? ?? '').trim();
     if (backupPass.isNotEmpty && !secureStore.hasBackupPassphrase()) {
       await secureStore.setBackupPassphrase(backupPass);

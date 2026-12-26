@@ -18,7 +18,6 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.MediaStore
-import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -141,13 +140,6 @@ class MainActivity : FlutterFragmentActivity() {
                             watchingJson = watchingJson,
                             runImmediate = runImmediate
                         )
-                        result.success(true)
-                    }
-                    "setFlagSecure" -> {
-                        // Screenshots and app switcher previews are always allowed in V3.2.3+
-                        runOnUiThread {
-                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                        }
                         result.success(true)
                     }
                     "isPackageInstalled" -> {
