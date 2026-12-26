@@ -63,8 +63,7 @@ class _AppLockOverlayState extends State<AppLockOverlay>
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      if ((widget.appLockEnabled || widget.hideInRecents) &&
-          !_isBackgroundShielded) {
+      if (widget.appLockEnabled && !_isBackgroundShielded) {
         setState(() => _isBackgroundShielded = true);
       }
       if ((state == AppLifecycleState.paused ||

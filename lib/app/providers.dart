@@ -103,7 +103,7 @@ final currentDramasProvider = Provider<List<Drama>>(
 );
 
 final hasApiKeyProvider = StateProvider<bool>(
-  (ref) => ref.read(secureStoreProvider).getTmdbCredential().isNotEmpty,
+  (ref) => true,
 );
 
 final isInitialReadyProvider = StateProvider<bool>((ref) => true);
@@ -277,19 +277,7 @@ class DramaController {
     ensureRealtimeListenerStarted();
 
     // Hydrate / preload Discover rails asynchronously off the critical startup path
-    if (_cloud.isSignedIn()) {
-      unawaited(
-        _cloud.reconcileTmdbCredentialWithCloud().then((key) {
-          final hasKey = key.isNotEmpty;
-          ref.read(hasApiKeyProvider.notifier).state = hasKey;
-          if (hasKey) {
-            unawaited(loadDiscoverRails(forceRefresh: false));
-          }
-        }).catchError((_) {}),
-      );
-    } else if (_secure.getTmdbCredential().isNotEmpty) {
-      unawaited(loadDiscoverRails(forceRefresh: false));
-    }
+    unawaited(loadDiscoverRails(forceRefresh: false));
   }
 
   void triggerCompletionCelebration() {
@@ -411,7 +399,6 @@ class DramaController {
   }
 
   Future<void> loadDiscoverRails({bool forceRefresh = false}) async {
-    if (_secure.getTmdbCredential().isEmpty) return;
     final current = ref.read(discoverRailsProvider);
     final now = DateTime.now().millisecondsSinceEpoch;
     final isFresh = current.trending.isNotEmpty &&
@@ -896,39 +883,36 @@ class DramaController {
       }
     }
 
-    // Backfill any shows missing poster URLs if TMDB key is configured
-    final hasKey = _secure.getTmdbCredential().isNotEmpty;
-    if (hasKey) {
-      final missingIndices = <int>[
-        for (var i = 0; i < toSave.length; i++)
-          if (toSave[i].posterPath.isEmpty && toSave[i].id > 0) i,
-      ];
-      if (missingIndices.isNotEmpty) {
-        var resolvedDone = 0;
-        onProgress?.call('Fetching show metadata…', 0, missingIndices.length);
-        await _runInPool<int>(
-          missingIndices,
-          concurrency: 6,
-          task: (idx) async {
-            final d = toSave[idx];
-            final details = await _repo.getDramaDetails(d.id);
-            if (details != null && details.posterPath.isNotEmpty) {
-              toSave[idx] = d.copyWith(
-                posterPath: normalizePosterUrl(details.posterPath),
-                rating: d.rating > 0 ? d.rating : details.rating,
-                totalEpisodes:
-                    d.totalEpisodes > 0 ? d.totalEpisodes : details.totalEpisodes,
-              );
-            }
-            resolvedDone++;
-            onProgress?.call(
-              'Fetching show metadata…',
-              resolvedDone,
-              missingIndices.length,
+    // Backfill any shows missing poster URLs via TMDB proxy
+    final missingIndices = <int>[
+      for (var i = 0; i < toSave.length; i++)
+        if (toSave[i].posterPath.isEmpty && toSave[i].id > 0) i,
+    ];
+    if (missingIndices.isNotEmpty) {
+      var resolvedDone = 0;
+      onProgress?.call('Fetching show metadata…', 0, missingIndices.length);
+      await _runInPool<int>(
+        missingIndices,
+        concurrency: 6,
+        task: (idx) async {
+          final d = toSave[idx];
+          final details = await _repo.getDramaDetails(d.id);
+          if (details != null && details.posterPath.isNotEmpty) {
+            toSave[idx] = d.copyWith(
+              posterPath: normalizePosterUrl(details.posterPath),
+              rating: d.rating > 0 ? d.rating : details.rating,
+              totalEpisodes:
+                  d.totalEpisodes > 0 ? d.totalEpisodes : details.totalEpisodes,
             );
-          },
-        );
-      }
+          }
+          resolvedDone++;
+          onProgress?.call(
+            'Fetching show metadata…',
+            resolvedDone,
+            missingIndices.length,
+          );
+        },
+      );
     }
 
     if (toSave.isNotEmpty) {
@@ -966,7 +950,6 @@ class DramaController {
     final localById = {for (final d in localAll) d.id: d};
     final localByTitle = {for (final d in localAll) d.title.toLowerCase(): d};
     final now = DateTime.now().millisecondsSinceEpoch;
-    final hasKey = _secure.getTmdbCredential().isNotEmpty;
 
     final entriesToLookup = <ParsedCsvShowRow>[];
     final existingToCheck = <(Drama, ParsedCsvShowRow)>[];
@@ -984,7 +967,7 @@ class DramaController {
 
     // Resolve TMDB metadata & poster paths in batches of 6 (no 35-show cap)
     final resolvedMap = <String, Drama?>{};
-    if (hasKey && entriesToLookup.isNotEmpty) {
+    if (entriesToLookup.isNotEmpty) {
       var lookupDone = 0;
       onProgress?.call('Fetching show details…', 0, entriesToLookup.length);
       await _runInPool<ParsedCsvShowRow>(
@@ -1025,7 +1008,7 @@ class DramaController {
       final mergedRating =
           existing.myRating > 0.0 ? existing.myRating : item.rating;
       var nextPoster = normalizePosterUrl(existing.posterPath);
-      if (nextPoster.isEmpty && hasKey && existing.id > 0) {
+      if (nextPoster.isEmpty && existing.id > 0) {
         final d = await _repo.getDramaDetails(existing.id);
         if (d != null && d.posterPath.isNotEmpty) {
           nextPoster = normalizePosterUrl(d.posterPath);
@@ -1307,7 +1290,6 @@ class AuthController extends StateNotifier<AuthUiState> {
           );
           unawaited(fetchFromCloud().catchError((_) => null));
           unawaited(refreshWatchCircle());
-          unawaited(_reconcileAccountTmdbKey());
         }
       } finally {
         _isSigningInWithGoogle = false;
@@ -1338,21 +1320,7 @@ class AuthController extends StateNotifier<AuthUiState> {
       );
     }
     await syncToCloud();
-    await _reconcileAccountTmdbKey();
     await refreshWatchCircle(forceRefresh: true);
-  }
-
-  Future<void> _reconcileAccountTmdbKey() async {
-    try {
-      final resolved = await _cloud.reconcileTmdbCredentialWithCloud();
-      final hasKey = resolved.isNotEmpty;
-      ref.read(hasApiKeyProvider.notifier).state = hasKey;
-      if (hasKey) {
-        unawaited(
-          ref.read(dramaControllerProvider).loadDiscoverRails(forceRefresh: false),
-        );
-      }
-    } catch (_) {}
   }
 
   Future<void> cancelCreateCloudAccount() async {
@@ -1375,9 +1343,8 @@ class AuthController extends StateNotifier<AuthUiState> {
     if (Firebase.apps.isNotEmpty) {
       await FirebaseAuth.instance.signOut();
     }
-    // Clear account-synced TMDB credential so guests/next user start clean
+    // Clear any legacy local TMDB credential on sign-out
     await ref.read(secureStoreProvider).setTmdbCredential('');
-    ref.read(hasApiKeyProvider.notifier).state = false;
     _circle.stopListeningForCircleMembers();
     state = const AuthUiState();
   }
@@ -1636,12 +1603,10 @@ class AuthController extends StateNotifier<AuthUiState> {
 final authControllerProvider =
     StateNotifierProvider<AuthController, AuthUiState>((ref) => AuthController(ref));
 
-/// Helper to keep Android `FLAG_SECURE` synchronized with settings.
+/// Keeps Android `FLAG_SECURE` cleared so screenshots and app switcher previews always work.
 Future<void> syncFlagSecure(AppSettings settings) async {
   if (Platform.isAndroid) {
-    await PlatformBridge.setFlagSecure(
-      settings.hideInRecents || settings.appLockEnabled,
-    );
+    await PlatformBridge.setFlagSecure(false);
   }
 }
 

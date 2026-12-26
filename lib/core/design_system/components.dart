@@ -867,7 +867,7 @@ class IosSwitchRow extends StatelessWidget {
 
 /// iOS 18 Segmented Control with spring-sliding thumb and glass track.
 /// Adapts smoothly to text scaling up to 2.0x without clipping.
-class IosSegmentedControl extends StatelessWidget {
+class IosSegmentedControl extends StatefulWidget {
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
@@ -880,6 +880,55 @@ class IosSegmentedControl extends StatelessWidget {
     required this.onSelected,
     this.activeColor,
   });
+
+  @override
+  State<IosSegmentedControl> createState() => _IosSegmentedControlState();
+}
+
+class _IosSegmentedControlState extends State<IosSegmentedControl> {
+  bool _isDragging = false;
+  double? _dragIndex;
+  int _lastHapticIndex = -1;
+
+  void _updateDragFromLocalX(double localX, double trackWidth, int count) {
+    if (trackWidth <= 0 || count <= 1) return;
+    final segmentWidth = trackWidth / count;
+    final raw = ((localX - (segmentWidth / 2)) / segmentWidth).clamp(
+      0.0,
+      (count - 1).toDouble(),
+    );
+    final nearest = raw.round().clamp(0, count - 1);
+    if (nearest != _lastHapticIndex) {
+      _lastHapticIndex = nearest;
+      MoglogHaptics.selectionChanged();
+    }
+    setState(() {
+      _isDragging = true;
+      _dragIndex = raw;
+    });
+  }
+
+  void _finishDrag(double? velocityX, int count) {
+    final currentPos = _dragIndex ?? widget.selectedIndex.toDouble();
+    var target = currentPos.round();
+    if (velocityX != null) {
+      if (velocityX > 280 && target < count - 1 && currentPos >= target - 0.15) {
+        target = (currentPos.floor() + 1).clamp(0, count - 1);
+      } else if (velocityX < -280 && target > 0 && currentPos <= target + 0.15) {
+        target = (currentPos.ceil() - 1).clamp(0, count - 1);
+      }
+    }
+    target = target.clamp(0, count - 1);
+    final changed = target != widget.selectedIndex;
+    setState(() {
+      _isDragging = false;
+      _dragIndex = null;
+      _lastHapticIndex = -1;
+    });
+    if (changed) {
+      widget.onSelected(target);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -904,110 +953,153 @@ class IosSegmentedControl extends StatelessWidget {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              if (labels.isEmpty) return const SizedBox.shrink();
-              final clampedSelected =
-                  selectedIndex.clamp(0, labels.length - 1);
-              final segmentWidth = constraints.maxWidth / labels.length;
+              if (widget.labels.isEmpty) return const SizedBox.shrink();
+              final count = widget.labels.length;
+              final trackWidth = constraints.maxWidth;
+              final clampedSelected = widget.selectedIndex.clamp(0, count - 1);
+              final activePos = (_isDragging && _dragIndex != null)
+                  ? _dragIndex!
+                  : clampedSelected.toDouble();
+              final highlightedIndex = activePos.round().clamp(0, count - 1);
+              final segmentWidth = trackWidth / count;
               final thumbHeight = constraints.maxHeight;
-              final resolvedThumbBg = activeColor ??
+              final resolvedThumbBg = widget.activeColor ??
                   (c.isDark ? c.elevatedSurface : c.secondaryBackground);
               final useCompactCaption = segmentWidth < 80;
 
-              return Stack(
-                children: [
-                  AnimatedPositioned(
-                    duration:
-                        reduceMotion ? Duration.zero : MoglogMotion.spring,
-                    curve: MoglogMotion.springCurve,
-                    left: clampedSelected * segmentWidth,
-                    top: 0,
-                    width: segmentWidth,
-                    height: thumbHeight,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: ShapeDecoration(
-                          color: resolvedThumbBg,
-                          shape: MoglogShapes.smooth(
-                            MoglogShapes.controlRadius - 3,
-                            side: BorderSide(
-                              color: c.glassBorder,
-                              width: c.hairlineWidth,
+              return GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragStart: (details) {
+                  _lastHapticIndex = clampedSelected;
+                  _updateDragFromLocalX(
+                    details.localPosition.dx,
+                    trackWidth,
+                    count,
+                  );
+                },
+                onHorizontalDragUpdate: (details) {
+                  _updateDragFromLocalX(
+                    details.localPosition.dx,
+                    trackWidth,
+                    count,
+                  );
+                },
+                onHorizontalDragEnd: (details) {
+                  _finishDrag(details.primaryVelocity, count);
+                },
+                onHorizontalDragCancel: () {
+                  _finishDrag(null, count);
+                },
+                child: Stack(
+                  children: [
+                    AnimatedPositioned(
+                      duration: (_isDragging || reduceMotion)
+                          ? Duration.zero
+                          : MoglogMotion.spring,
+                      curve: MoglogMotion.springCurve,
+                      left: activePos * segmentWidth,
+                      top: 0,
+                      width: segmentWidth,
+                      height: thumbHeight,
+                      child: IgnorePointer(
+                        child: AnimatedScale(
+                          scale: (_isDragging && !reduceMotion) ? 1.035 : 1.0,
+                          duration: reduceMotion
+                              ? Duration.zero
+                              : MoglogMotion.press,
+                          curve: MoglogMotion.curve,
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: resolvedThumbBg,
+                              shape: MoglogShapes.smooth(
+                                MoglogShapes.controlRadius - 3,
+                                side: BorderSide(
+                                  color: c.glassBorder,
+                                  width: c.hairlineWidth,
+                                ),
+                              ),
+                              shadows: [
+                                BoxShadow(
+                                  color: c.shadowSoft,
+                                  blurRadius: _isDragging ? 10 : 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                           ),
-                          shadows: [
-                            BoxShadow(
-                              color: c.shadowSoft,
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
                         ),
                       ),
                     ),
-                  ),
-                  Row(
-                    children: List.generate(labels.length, (i) {
-                      final isSelected = i == clampedSelected;
-                      final Color labelColor;
-                      if (isSelected) {
-                        if (activeColor != null) {
-                          final est = ThemeData.estimateBrightnessForColor(
-                            activeColor!,
-                          );
-                          labelColor = est == Brightness.dark
-                              ? c.onMedia
-                              : const Color(0xFF041C0A);
+                    Row(
+                      children: List.generate(count, (i) {
+                        final isSelected = i == highlightedIndex;
+                        final Color labelColor;
+                        if (isSelected) {
+                          if (widget.activeColor != null) {
+                            final est = ThemeData.estimateBrightnessForColor(
+                              widget.activeColor!,
+                            );
+                            labelColor = est == Brightness.dark
+                                ? c.onMedia
+                                : const Color(0xFF041C0A);
+                          } else {
+                            labelColor = c.label;
+                          }
                         } else {
-                          labelColor = c.label;
+                          labelColor = c.secondaryLabel;
                         }
-                      } else {
-                        labelColor = c.secondaryLabel;
-                      }
 
-                      return Expanded(
-                        child: Semantics(
-                          button: true,
-                          selected: isSelected,
-                          label: labels[i],
-                          excludeSemantics: true,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () {
-                              if (!isSelected) {
-                                MoglogHaptics.selectionChanged();
-                                onSelected(i);
-                              }
-                            },
-                            child: Center(
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    labels[i],
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    textAlign: TextAlign.center,
-                                    style: (useCompactCaption
-                                            ? t.caption2
-                                            : t.footnote)
-                                        .copyWith(
-                                      fontWeight: isSelected
-                                          ? FontWeight.w600
-                                          : FontWeight.w500,
-                                      color: labelColor,
+                        return Expanded(
+                          child: Semantics(
+                            button: true,
+                            selected: isSelected,
+                            label: widget.labels[i],
+                            excludeSemantics: true,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                if (i != clampedSelected) {
+                                  MoglogHaptics.selectionChanged();
+                                  widget.onSelected(i);
+                                }
+                              },
+                              child: Center(
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 4),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: AnimatedDefaultTextStyle(
+                                      duration: reduceMotion
+                                          ? Duration.zero
+                                          : MoglogMotion.fast,
+                                      curve: MoglogMotion.curve,
+                                      style: (useCompactCaption
+                                              ? t.caption2
+                                              : t.footnote)
+                                          .copyWith(
+                                        fontWeight: isSelected
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                        color: labelColor,
+                                      ),
+                                      child: Text(
+                                        widget.labels[i],
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    }),
-                  ),
-                ],
+                        );
+                      }),
+                    ),
+                  ],
+                ),
               );
             },
           ),

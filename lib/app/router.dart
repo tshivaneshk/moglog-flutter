@@ -16,7 +16,7 @@ import '../features/settings/recycle_bin_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/social/watch_circle_screen.dart';
 import '../features/stats/stats_screen.dart';
-import 'ios_bottom_tab_bar.dart';
+import 'fluid_bottom_bar.dart';
 import 'providers.dart';
 
 CustomTransitionPage<void> _iosSlidePage({
@@ -150,7 +150,7 @@ class _MoglogShellScaffoldState extends State<_MoglogShellScaffold> {
                 child: ValueListenableBuilder<bool>(
                   valueListenable: _barVisible,
                   builder: (context, visible, _) {
-                    return IosBottomTabBar(
+                    return FluidBottomBar(
                       currentIndex: widget.navigationShell.currentIndex,
                       visible: visible,
                       onTap: (index) {

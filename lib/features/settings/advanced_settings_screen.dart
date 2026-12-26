@@ -6,7 +6,6 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../core/design_system/components.dart';
@@ -15,7 +14,6 @@ import '../../core/design_system/shapes.dart';
 import '../../core/design_system/theme.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/security/backup_crypto_envelope.dart';
-import '../../core/security/secure_store.dart';
 
 class AdvancedSettingsScreen extends ConsumerStatefulWidget {
   final VoidCallback onBack;
@@ -587,148 +585,10 @@ class _AdvancedSettingsScreenState
     }
   }
 
-  void _showTmdbCredentialSheet() {
-    final ctrl = TextEditingController(
-      text: ref.read(secureStoreProvider).getUserTmdbCredentialOrEmpty(),
-    );
-    var obscure = true;
-    String? error;
-
-    showIosBottomSheet<void>(
-      disposeAfter: [ctrl],
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) {
-          final c = ctx.colors;
-          final t = ctx.typo;
-          return SingleChildScrollView(
-            padding: MoglogSpacing.sheetPadding,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'TMDB API Key / Read Token',
-                        style: t.title3.copyWith(color: c.label),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const IosInfoButton(
-                      title: 'Credential Storage',
-                      description:
-                          'Stored locally using Android hardware-backed Keystore encryption and never synced to the cloud.',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Stored privately on this device only.',
-                  style: t.caption.copyWith(color: c.secondaryLabel),
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  padding: const EdgeInsets.only(left: 14, right: 4),
-                  decoration: ShapeDecoration(
-                    color: c.tertiaryBackground,
-                    shape: MoglogShapes.smooth(
-                      MoglogShapes.controlRadius,
-                      side: BorderSide(
-                        color: error != null ? c.destructive : c.glassBorder,
-                        width: error != null ? 1.2 : c.hairlineWidth,
-                      ),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: ctrl,
-                          obscureText: obscure,
-                          cursorColor: c.accent,
-                          style: t.subhead.copyWith(color: c.label),
-                          decoration: InputDecoration(
-                            border: InputBorder.none,
-                            hintText: '32-char v3 key or v4 JWT token',
-                            hintStyle:
-                                t.subhead.copyWith(color: c.tertiaryLabel),
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: obscure ? 'Show credential' : 'Hide credential',
-                        icon: Icon(
-                          obscure ? MoglogIcons.eye : MoglogIcons.eyeOff,
-                          size: 19,
-                          color: c.secondaryLabel,
-                        ),
-                        onPressed: () =>
-                            setSheetState(() => obscure = !obscure),
-                      ),
-                    ],
-                  ),
-                ),
-                if (error != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    error!,
-                    style: t.footnote.copyWith(color: c.destructive),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                IosPrimaryButton(
-                  text: 'Save Credential',
-                  onTap: () async {
-                    final raw = ctrl.text.trim();
-                    if (raw.isNotEmpty &&
-                        !SecureStore.isValidTmdbCredentialFormat(raw)) {
-                      setSheetState(
-                        () => error =
-                            'Invalid format. Expected 32 hex chars (v3) or JWT token (v4).',
-                      );
-                      return;
-                    }
-                    await ref.read(dramaControllerProvider).saveTmdbApiKey(raw);
-                    if (ctx.mounted) Navigator.of(ctx).pop();
-                    ref.read(toastProvider.notifier).show(
-                          raw.isEmpty
-                              ? 'TMDB API credential removed'
-                              : 'TMDB API credential saved',
-                        );
-                  },
-                ),
-                if (ctrl.text.trim().isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  IosDestructiveButton(
-                    text: 'Remove Credential',
-                    filled: false,
-                    onTap: () async {
-                      await ref
-                          .read(dramaControllerProvider)
-                          .saveTmdbApiKey('');
-                      if (ctx.mounted) Navigator.of(ctx).pop();
-                      ref
-                          .read(toastProvider.notifier)
-                          .show('TMDB API credential removed');
-                    },
-                  ),
-                ],
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final t = context.typo;
     final settings = ref.watch(currentSettingsProvider);
-    final hasKey = ref.watch(hasApiKeyProvider);
     final deletedCount =
         ref.watch(currentDramasProvider).where((d) => d.isDeleted).length;
     final store = ref.read(settingsStoreProvider);
@@ -768,7 +628,6 @@ class _AdvancedSettingsScreenState
                       value: settings.appLockEnabled,
                       onChanged: (v) async {
                         await store.setAppLockEnabled(v);
-                        await syncFlagSecure(store.state);
                       },
                     ),
                     IosGroupedRow(
@@ -777,22 +636,9 @@ class _AdvancedSettingsScreenState
                       icon: MoglogIcons.clock,
                       iconBackground: c.statusWatching,
                       showChevron: true,
+                      showDivider: false,
                       onTap: () =>
                           _showTimeoutSheet(settings.appLockTimeoutSeconds),
-                    ),
-                    IosSwitchRow(
-                      title: 'Hide in App Switcher',
-                      subtitle: 'Blocks screenshots & recent previews',
-                      infoDescription:
-                          'Enables Android FLAG_SECURE so screen capture tools and recent-apps previews cannot view Moglog.',
-                      icon: MoglogIcons.shield,
-                      iconBackground: c.statusPlanned,
-                      value: settings.hideInRecents,
-                      showDivider: false,
-                      onChanged: (v) async {
-                        await store.setHideInRecents(v);
-                        await syncFlagSecure(store.state);
-                      },
                     ),
                   ],
                 ),
@@ -829,8 +675,8 @@ class _AdvancedSettingsScreenState
                       onTap: widget.onNavigateToRecycleBin,
                     ),
                     IosGroupedRow(
-                      title: 'Clear Metadata Cache',
-                      subtitle: 'Clear 7-day show & Discover cache',
+                      title: 'Clear Show Cache',
+                      subtitle: 'Refresh posters & episode details',
                       icon: MoglogIcons.refresh,
                       iconBackground: c.statusWatching,
                       showDivider: false,
@@ -838,47 +684,8 @@ class _AdvancedSettingsScreenState
                         ref.read(dramaControllerProvider).clearMetadataCache();
                         ref
                             .read(toastProvider.notifier)
-                            .show('TMDB metadata cache cleared');
+                            .show('Show cache cleared');
                       },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-
-                // TMDB API Integration
-                IosGroupedSection(
-                  header: 'TMDB API Integration',
-                  children: [
-                    IosGroupedRow(
-                      title: 'TMDB API Key / Read Token',
-                      subtitle: hasKey ? 'Configured' : 'Not Set',
-                      icon: MoglogIcons.key,
-                      iconBackground: c.accent,
-                      showChevron: true,
-                      trailing: Text(
-                        hasKey ? 'Configured' : 'Not Set',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.footnote.copyWith(
-                          color: hasKey ? c.accentText : c.destructive,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      onTap: _showTmdbCredentialSheet,
-                    ),
-                    IosGroupedRow(
-                      title: 'How to Obtain Your API Key',
-                      subtitle: 'Step-by-step free TMDB guide',
-                      icon: MoglogIcons.externalLink,
-                      iconBackground: c.statusPlanned,
-                      showChevron: true,
-                      showDivider: false,
-                      onTap: () => launchUrl(
-                        Uri.parse(
-                          'https://moglog-instructions.vercel.app/obtain-api-key',
-                        ),
-                        mode: LaunchMode.externalApplication,
-                      ),
                     ),
                   ],
                 ),

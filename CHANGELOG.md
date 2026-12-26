@@ -8,6 +8,14 @@ All notable changes to the Flutter migration of Moglog (`moglog-flutter`) are re
 - Audited the entire Kotlin Moglog v3.0.73 codebase in strictly read-only mode.
 - Produced `docs/MIGRATION_AUDIT.md` covering all 13 screens, dialogs/sheets, navigation graph, Room v7 / SQLCipher / DataStore / Firestore data layer, `MOGLOG_ENC_V1` E2E encryption specification, Watch Circle social protocol, 13-tier Prestige Stats & Wrapped card generator, background workers, notifications, design tokens, assets, library mappings, and Android-specific platform channel requirements.
 
+## [3.2.3] - 2026-12-26
+### Changed
+- **Built-In Show Catalog Proxy (No API Key Required):** Discover, search, trailers, cast, and watch providers now load automatically through Moglog's edge-cached proxy with no personal TMDB API key setup required. Simplified onboarding to two steps (Welcome and Optional Cloud Sync) and removed API key setup prompts.
+- **Draggable Pill Navigation & Segmented Controls:** Upgraded the floating bottom navigation bar (`FluidBottomBar`) and status segmented bar (`IosSegmentedControl`) to support smooth horizontal dragging with haptic ticks, tactile lift, and spring snapping.
+- **Plain-Language Privacy & Settings Copy:** Replaced technical jargon in Privacy and Advanced Settings with clear, easy-to-read explanations.
+- **Unrestricted Screenshots & App Switcher:** Removed the "Hide in App Switcher" toggle and always clear Android `FLAG_SECURE` so screenshots and recent-apps previews work normally.
+- **Release Metadata & Network Security:** Bumped version to `3.2.3+24`, updated fallback version labels in Settings and About, and added `moglog.workers.dev` to Android `network_security_config.xml`.
+
 ## [3.2.2] - 2026-12-23
 ### Changed
 - **Context-Aware Random Picker:** The Library random selector now picks strictly from the currently displayed list (`filtered`), honoring active status tabs, custom shelves, Top 4 Favorites, search queries, and sort/filter selections whenever 2 or more shows are shown.

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moglog_flutter/app/ios_bottom_tab_bar.dart';
+import 'package:moglog_flutter/app/fluid_bottom_bar.dart';
 import 'package:moglog_flutter/app/providers.dart';
 import 'package:moglog_flutter/core/design_system/components.dart';
 import 'package:moglog_flutter/core/design_system/icons.dart';
@@ -141,11 +141,11 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Built for Local-First Privacy'), findsOneWidget);
-    expect(find.textContaining('SQLCipher'), findsNothing);
+    expect(find.text('Private Local Library'), findsOneWidget);
 
     await tester.tap(find.byIcon(MoglogIcons.info).first);
     await tester.pumpAndSettle();
-    expect(find.textContaining('SQLCipher'), findsOneWidget);
+    expect(find.textContaining('strong on-device protection'), findsOneWidget);
   });
 
   testWidgets('LibraryScreen shows full numbers on Watching and Planned tabs',
@@ -210,7 +210,7 @@ void main() {
   });
 
   testWidgets(
-      'Floating IosBottomTabBar exposes accessible tab semantics, >=48dp targets, and reduce-transparency fallback',
+      'Floating FluidBottomBar exposes accessible tab semantics, >=48dp targets, and reduce-transparency fallback',
       (tester) async {
     final handle = tester.ensureSemantics();
     var selectedTab = 0;
@@ -221,7 +221,7 @@ void main() {
           builder: (ctx, setState) => Scaffold(
             body: Align(
               alignment: Alignment.bottomCenter,
-              child: IosBottomTabBar(
+              child: FluidBottomBar(
                 currentIndex: selectedTab,
                 onTap: (idx) => setState(() => selectedTab = idx),
               ),
@@ -454,5 +454,49 @@ void main() {
         );
       }
     }
+  });
+
+  testWidgets('FluidBottomBar and IosSegmentedControl support horizontal drag',
+      (tester) async {
+    int? tabSelected;
+    int? segmentSelected;
+
+    await tester.pumpWidget(
+      _wrapWithApp(
+        Column(
+          children: [
+            SizedBox(
+              width: 320,
+              child: IosSegmentedControl(
+                labels: const ['All', 'Watching', 'Planned', 'Done'],
+                selectedIndex: 0,
+                onSelected: (i) => segmentSelected = i,
+              ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: 360,
+              child: FluidBottomBar(
+                currentIndex: 0,
+                onTap: (i) => tabSelected = i,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final segCenter = tester.getCenter(find.text('All'));
+    await tester.dragFrom(segCenter, const Offset(220, 0));
+    await tester.pumpAndSettle();
+    expect(segmentSelected, isNotNull);
+    expect(segmentSelected, greaterThan(0));
+
+    final tabCenter = tester.getCenter(find.text('Library'));
+    await tester.dragFrom(tabCenter, const Offset(240, 0));
+    await tester.pumpAndSettle();
+    expect(tabSelected, isNotNull);
+    expect(tabSelected, greaterThan(0));
   });
 }

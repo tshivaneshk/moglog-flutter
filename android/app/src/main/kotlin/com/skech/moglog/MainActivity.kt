@@ -144,16 +144,9 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(true)
                     }
                     "setFlagSecure" -> {
-                        val enabled = call.argument<Boolean>("enabled") ?: false
+                        // Screenshots and app switcher previews are always allowed in V3.2.3+
                         runOnUiThread {
-                            if (enabled) {
-                                window.setFlags(
-                                    WindowManager.LayoutParams.FLAG_SECURE,
-                                    WindowManager.LayoutParams.FLAG_SECURE
-                                )
-                            } else {
-                                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                            }
+                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                         }
                         result.success(true)
                     }

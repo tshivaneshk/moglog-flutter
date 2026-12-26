@@ -15,7 +15,7 @@ class _RawDetailEntry {
 }
 
 class TmdbApi {
-  static const String baseUrl = 'https://api.themoviedb.org/3/';
+  static const String baseUrl = 'https://moglog-tmdb-proxy.moglog.workers.dev/3/';
   static const String imageBaseUrl = 'https://image.tmdb.org/t/p/w500';
   static const String backdropBaseUrl = 'https://image.tmdb.org/t/p/w780';
   static const String logoBaseUrl = 'https://image.tmdb.org/t/p/w154';
@@ -86,17 +86,10 @@ class TmdbApi {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          final cred = secureStore.getTmdbCredential().trim();
-          if (cred.isNotEmpty) {
-            if (secureStore.isBearerToken(cred)) {
-              options.headers['Authorization'] = 'Bearer $cred';
-            } else {
-              options.queryParameters = {
-                ...options.queryParameters,
-                'api_key': cred,
-              };
-            }
-          }
+          // Universal TMDB access is handled safely by our server-side proxy;
+          // never attach a client API key.
+          options.queryParameters.remove('api_key');
+          options.headers.remove('Authorization');
           handler.next(options);
         },
         onError: (err, handler) async {
@@ -106,10 +99,16 @@ class TmdbApi {
           final isRetryable = err.type == DioExceptionType.connectionTimeout ||
               err.type == DioExceptionType.receiveTimeout ||
               err.type == DioExceptionType.connectionError ||
+              status == 429 ||
               (status >= 500 && status < 600);
           if (!alreadyRetried && isRetryable) {
             extra['_retried'] = true;
-            await Future<void>.delayed(const Duration(milliseconds: 220));
+            final retryAfterRaw = err.response?.headers.value('retry-after');
+            final retryAfterSec = int.tryParse(retryAfterRaw ?? '');
+            final delayMs = retryAfterSec != null
+                ? (retryAfterSec.clamp(1, 5) * 1000)
+                : (status == 429 ? 800 : 220);
+            await Future<void>.delayed(Duration(milliseconds: delayMs));
             try {
               final retried = await _dio.fetch<dynamic>(err.requestOptions);
               return handler.resolve(retried);

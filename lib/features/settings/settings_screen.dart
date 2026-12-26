@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import '../../app/ios_bottom_tab_bar.dart';
+import '../../app/fluid_bottom_bar.dart';
 import '../../app/providers.dart';
 import '../../core/design_system/components.dart';
 import '../../core/design_system/icons.dart';
@@ -38,7 +38,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final ScrollController _scrollController = ScrollController();
   final ValueNotifier<bool> _headerCollapsed = ValueNotifier<bool>(false);
-  String _versionName = '3.2.2';
+  String _versionName = '3.2.3';
   String _cachedAvatarBase64 = '';
   MemoryImage? _cachedAvatarImage;
 

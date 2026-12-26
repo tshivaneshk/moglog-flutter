@@ -131,27 +131,76 @@ class _TabRetapListenerState extends State<TabRetapListener> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Detached iOS 18 "Liquid Glass" floating capsule tab bar:
+/// Detached floating liquid-glass capsule bottom bar:
 /// - 16dp horizontal margin, sits at `safeArea.bottom + 12dp`
 /// - ~64dp capsule height (radius 32 / full pill), grows safely at 2.0x text scale
 /// - `RepaintBoundary` + `BackdropFilter(sigma: 24)` with solid elevated fallback
 ///   when `context.reduceTransparency` is enabled
-/// - Animated spring-sliding pill behind active tab (`~280ms`)
+/// - Draggable and tappable spring-sliding pill behind active tab (`~280ms`)
 /// - Auto-hides on downward scroll, reappears on upward scroll or at top, and
 ///   hides automatically while the software keyboard is open
 /// - Accessible `Semantics(selected, label: '<Tab>, tab X of 4')`, >= 48dp hit
 ///   targets, and visible keyboard/TalkBack focus ring.
-class IosBottomTabBar extends StatelessWidget {
+class FluidBottomBar extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final bool visible;
 
-  const IosBottomTabBar({
+  const FluidBottomBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
     this.visible = true,
   });
+
+  @override
+  State<FluidBottomBar> createState() => _FluidBottomBarState();
+}
+
+class _FluidBottomBarState extends State<FluidBottomBar> {
+  bool _isDragging = false;
+  double? _dragIndex; // Continuous position in [0, tabCount - 1]
+  int _lastHapticIndex = -1;
+
+  void _updateDragFromLocalX(double localX, double trackWidth, int tabCount) {
+    if (trackWidth <= 0 || tabCount <= 1) return;
+    final slotWidth = trackWidth / tabCount;
+    final raw = ((localX - (slotWidth / 2)) / slotWidth).clamp(
+      0.0,
+      (tabCount - 1).toDouble(),
+    );
+    final nearest = raw.round().clamp(0, tabCount - 1);
+    if (nearest != _lastHapticIndex) {
+      _lastHapticIndex = nearest;
+      MoglogHaptics.selectionChanged();
+    }
+    setState(() {
+      _isDragging = true;
+      _dragIndex = raw;
+    });
+  }
+
+  void _finishDrag(double? velocityX, int tabCount) {
+    final currentPos = _dragIndex ?? widget.currentIndex.toDouble();
+    var target = currentPos.round();
+    if (velocityX != null) {
+      if (velocityX > 320 && target < tabCount - 1 && currentPos >= target - 0.15) {
+        target = (currentPos.floor() + 1).clamp(0, tabCount - 1);
+      } else if (velocityX < -320 && target > 0 && currentPos <= target + 0.15) {
+        target = (currentPos.ceil() - 1).clamp(0, tabCount - 1);
+      }
+    }
+    target = target.clamp(0, tabCount - 1);
+    final changed = target != widget.currentIndex;
+    setState(() {
+      _isDragging = false;
+      _dragIndex = null;
+      _lastHapticIndex = -1;
+    });
+    if (changed) {
+      widget.onTap(target);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +211,7 @@ class IosBottomTabBar extends StatelessWidget {
     final reduceMotion = context.reduceMotion;
     final reduceTransparency = context.reduceTransparency;
     final keyboardOpen = media.viewInsets.bottom > 40;
-    final effectiveVisible = visible && !keyboardOpen;
+    final effectiveVisible = widget.visible && !keyboardOpen;
 
     final isLandscape = media.orientation == Orientation.landscape;
     final isUltraNarrow = size.width < 260;
@@ -186,75 +235,122 @@ class IosBottomTabBar extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final tabCount = kMoglogMainTabs.length;
-            final slotWidth = constraints.maxWidth / tabCount;
+            final trackWidth = constraints.maxWidth;
+            final slotWidth = trackWidth / tabCount;
             final slotHeight = constraints.maxHeight;
+            final activePosition =
+                (_isDragging && _dragIndex != null)
+                    ? _dragIndex!
+                    : widget.currentIndex.toDouble();
+            final highlightedIndex = activePosition.round().clamp(0, tabCount - 1);
 
-            return Stack(
-              children: [
-                // Animated spring sliding pill behind active item
-                AnimatedPositioned(
-                  duration: reduceMotion ? Duration.zero : MoglogMotion.spring,
-                  curve: MoglogMotion.springCurve,
-                  left: currentIndex * slotWidth,
-                  top: 0,
-                  width: slotWidth,
-                  height: slotHeight,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: c.glassPillFill,
-                        borderRadius: MoglogShapes.pill,
-                        border: Border.all(
-                          color: c.glassBorder,
-                          width: c.hairlineWidth,
+            return GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragStart: (details) {
+                _lastHapticIndex = widget.currentIndex;
+                _updateDragFromLocalX(
+                  details.localPosition.dx,
+                  trackWidth,
+                  tabCount,
+                );
+              },
+              onHorizontalDragUpdate: (details) {
+                _updateDragFromLocalX(
+                  details.localPosition.dx,
+                  trackWidth,
+                  tabCount,
+                );
+              },
+              onHorizontalDragEnd: (details) {
+                _finishDrag(details.primaryVelocity, tabCount);
+              },
+              onHorizontalDragCancel: () {
+                _finishDrag(null, tabCount);
+              },
+              child: Stack(
+                children: [
+                  // Animated spring / drag-tracking liquid glass pill
+                  AnimatedPositioned(
+                    duration: (_isDragging || reduceMotion)
+                        ? Duration.zero
+                        : MoglogMotion.spring,
+                    curve: MoglogMotion.springCurve,
+                    left: activePosition * slotWidth,
+                    top: 0,
+                    width: slotWidth,
+                    height: slotHeight,
+                    child: IgnorePointer(
+                      child: AnimatedScale(
+                        scale: (_isDragging && !reduceMotion) ? 1.04 : 1.0,
+                        duration: reduceMotion
+                            ? Duration.zero
+                            : MoglogMotion.press,
+                        curve: MoglogMotion.curve,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: c.glassPillFill,
+                            borderRadius: MoglogShapes.pill,
+                            border: Border.all(
+                              color: c.glassBorder,
+                              width: c.hairlineWidth,
+                            ),
+                            boxShadow: c.isDark
+                                ? (_isDragging
+                                    ? [
+                                        BoxShadow(
+                                          color: c.shadowSoft,
+                                          blurRadius: 12,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ]
+                                    : null)
+                                : [
+                                    BoxShadow(
+                                      color: c.shadowSoft,
+                                      blurRadius: _isDragging ? 14 : 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                          ),
                         ),
-                        boxShadow: c.isDark
-                            ? null
-                            : [
-                                BoxShadow(
-                                  color: c.shadowSoft,
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
                       ),
                     ),
                   ),
-                ),
-                Row(
-                  children: List.generate(tabCount, (i) {
-                    final tab = kMoglogMainTabs[i];
-                    final selected = i == currentIndex;
-                    final tint = selected ? c.accentText : c.secondaryLabel;
-                    final inlineRow = isLandscape && size.width >= 420;
+                  Row(
+                    children: List.generate(tabCount, (i) {
+                      final tab = kMoglogMainTabs[i];
+                      final selected = i == highlightedIndex;
+                      final tint = selected ? c.accentText : c.secondaryLabel;
+                      final inlineRow = isLandscape && size.width >= 420;
 
-                    return Expanded(
-                      child: _TabCapsuleItem(
-                        label: tab.label,
-                        semanticLabel:
-                            '${tab.label}, tab ${i + 1} of $tabCount',
-                        icon: tab.icon,
-                        selected: selected,
-                        tint: tint,
-                        inlineRow: inlineRow,
-                        hideLabel: isUltraNarrow || isCompactHeight,
-                        reduceMotion: reduceMotion,
-                        textStyle: (inlineRow ? t.footnote : t.caption2)
-                            .copyWith(
-                          fontWeight:
-                              selected ? FontWeight.w600 : FontWeight.w500,
-                          color: tint,
-                          height: 1.15,
+                      return Expanded(
+                        child: _TabCapsuleItem(
+                          label: tab.label,
+                          semanticLabel:
+                              '${tab.label}, tab ${i + 1} of $tabCount',
+                          icon: tab.icon,
+                          selected: selected,
+                          tint: tint,
+                          inlineRow: inlineRow,
+                          hideLabel: isUltraNarrow || isCompactHeight,
+                          reduceMotion: reduceMotion,
+                          textStyle: (inlineRow ? t.footnote : t.caption2)
+                              .copyWith(
+                            fontWeight:
+                                selected ? FontWeight.w600 : FontWeight.w500,
+                            color: tint,
+                            height: 1.15,
+                          ),
+                          onTap: () {
+                            MoglogHaptics.selectionChanged();
+                            widget.onTap(i);
+                          },
                         ),
-                        onTap: () {
-                          MoglogHaptics.selectionChanged();
-                          onTap(i);
-                        },
-                      ),
-                    );
-                  }),
-                ),
-              ],
+                      );
+                    }),
+                  ),
+                ],
+              ),
             );
           },
         ),

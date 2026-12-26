@@ -111,22 +111,22 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   header: 'On-Device Protection',
                   children: [
                     IosGroupedRow(
-                      title: 'Private Local Database',
-                      subtitle: 'Watchlist & ratings stay encrypted on device',
+                      title: 'Private Local Library',
+                      subtitle: 'Watchlist & ratings stay protected on device',
                       infoDescription:
-                          'Encrypted at rest with SQLCipher (256-bit AES) using a random 256-bit passphrase sealed inside hardware-backed Android Keystore.',
+                          'Everything you track is saved privately inside the app with strong on-device protection.',
                     ),
                     IosGroupedRow(
-                      title: 'Protected API Credentials',
-                      subtitle: 'TMDB key stays local, never uploaded',
+                      title: 'Built-In Safe Connection',
+                      subtitle: 'No personal API key needed',
                       infoDescription:
-                          'Your TMDB v3 API Key or v4 Read Access Token is encrypted inside hardware-backed SecureStore and is never synced to the cloud.',
+                          'Show details and posters load over a secure connection through Moglog\'s service. You never need to create or share an API key.',
                     ),
                     IosGroupedRow(
                       title: 'Excluded from Auto-Backup',
-                      subtitle: 'Keys & databases stay off device transfers',
+                      subtitle: 'App data stays off automatic device transfers',
                       infoDescription:
-                          'Android cloud auto-backup and device-to-device extraction rules explicitly exclude encrypted databases and keystore keysets.',
+                          'Your private library is excluded from automatic system backups so it only moves when you choose to back it up.',
                       showDivider: false,
                     ),
                   ],
@@ -136,16 +136,16 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                   header: 'Optional Cloud Sync',
                   children: [
                     IosGroupedRow(
-                      title: 'Passphrase Cloud Lock',
-                      subtitle: 'End-to-end encrypted before upload',
+                      title: 'Password Cloud Lock',
+                      subtitle: 'Locked on your device before syncing',
                       infoDescription:
-                          'When enabled, your library is encrypted client-side with PBKDF2-HMAC-SHA256 (600,000 iterations) and AES-256-GCM before upload.',
+                          'When you set a cloud backup password, your library is locked on your phone before anything is uploaded.',
                     ),
                     IosGroupedRow(
                       title: 'Full Account Control',
                       subtitle: 'Export backups or delete cloud data anytime',
                       infoDescription:
-                          'You can export a portable .moglog or CSV backup or permanently delete your cloud backups and account anytime from Settings.',
+                          'You can export a portable backup or permanently delete your cloud data and account anytime from Settings.',
                       showDivider: false,
                     ),
                   ],
@@ -159,13 +159,13 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                       title: 'The Movie Database (TMDB)',
                       subtitle: 'Fetches posters, episodes & watch links',
                       infoDescription:
-                          'Queried directly from your device using your own personal TMDB API credential to retrieve posters, episode metadata, and regional streaming providers.',
+                          'Provides show info, posters, episode lists, and streaming links through Moglog\'s secure service.',
                     ),
                     IosGroupedRow(
                       title: 'Google Firebase (Optional)',
                       subtitle: 'Used only when signed in for sync & circle',
                       infoDescription:
-                          'Used exclusively for optional Google Sign-In, cross-device cloud backup storage, and Watch Circle friend connections.',
+                          'Used only if you sign in for optional cloud backup and Watch Circle friends.',
                       showDivider: false,
                     ),
                   ],

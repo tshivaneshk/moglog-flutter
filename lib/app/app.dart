@@ -219,7 +219,7 @@ class _MoglogAppState extends ConsumerState<MoglogApp> {
               AppLockOverlay(
                 appLockEnabled: settings.appLockEnabled,
                 timeoutSeconds: settings.appLockTimeoutSeconds,
-                hideInRecents: settings.hideInRecents,
+                hideInRecents: false,
               ),
 
               // Startup Splash Overlay (fades out after >= 750ms + DB ready)

@@ -58,3 +58,24 @@ key.properties
 
 # iOS Firebase config (keep out of git)
 GoogleService-Info.plist
+
+# Added for agent/security hygiene
+AGENTS.md
+.gradle/
+.kotlin/
+.cxx/
+.flutter-plugins
+.serena/
+*.apk
+*.aab
+*.dex
+*.so
+captures/
+*.pcap
+*.pcapng
+logs/
+release-artifacts/
+keystore/
+.env*
+ios/Pods/
+android/.gradle/

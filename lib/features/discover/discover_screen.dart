@@ -4,7 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/ios_bottom_tab_bar.dart';
+import '../../app/fluid_bottom_bar.dart';
 import '../../app/providers.dart';
 import '../../core/design_system/components.dart';
 import '../../core/design_system/icons.dart';
@@ -66,11 +66,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     super.initState();
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (ref.read(hasApiKeyProvider)) {
-        ref
-            .read(dramaControllerProvider)
-            .loadDiscoverRails(forceRefresh: false);
-      }
+      ref
+          .read(dramaControllerProvider)
+          .loadDiscoverRails(forceRefresh: false);
     });
   }
 
@@ -126,7 +124,6 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 : screenW < 310
                     ? 2
                     : 3;
-    final hasKey = ref.watch(hasApiKeyProvider);
     final rails = ref.watch(discoverRailsProvider);
     final searchState = ref.watch(discoverSearchProvider);
     final settings = ref.watch(currentSettingsProvider);
@@ -164,21 +161,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               ),
             ),
             Expanded(
-              child: !hasKey
-                  ? Center(
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.only(bottom: shellBottomPad * 0.65),
-                        child: IosEmptyState(
-                          icon: MoglogIcons.key,
-                          title: 'TMDB API Key Required',
-                          subtitle:
-                              'Add your free TMDB API key or Read Access Token in Settings to browse trending shows and search the catalog.',
-                          actionLabel: 'Configure API Key',
-                          onAction: widget.onNavigateToSettings,
-                        ),
-                      ),
-                    )
-                  : RefreshIndicator(
+              child: RefreshIndicator(
                       color: c.accent,
                       backgroundColor: c.elevatedSurface,
                       displacement: 28,

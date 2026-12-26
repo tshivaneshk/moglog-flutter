@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/providers.dart';
 import '../../core/design_system/components.dart';
@@ -9,7 +7,6 @@ import '../../core/design_system/icons.dart';
 import '../../core/design_system/shapes.dart';
 import '../../core/design_system/theme.dart';
 import '../../core/design_system/tokens.dart';
-import '../../core/security/secure_store.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   final VoidCallback onCompleted;
@@ -22,53 +19,18 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
-  final TextEditingController _tmdbCtrl = TextEditingController();
   int _step = 0;
-  String? _keyError;
   bool _signingIn = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _tmdbCtrl.text =
-        ref.read(secureStoreProvider).getUserTmdbCredentialOrEmpty();
-  }
 
   @override
   void dispose() {
     _pageController.dispose();
-    _tmdbCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _finishOnboarding() async {
     await ref.read(settingsStoreProvider).setFirstLaunchCompleted();
     widget.onCompleted();
-  }
-
-  Future<void> _pasteClipboard() async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final text = data?.text?.trim() ?? '';
-    if (text.isNotEmpty) {
-      _tmdbCtrl.text = text;
-      setState(() => _keyError = null);
-    }
-  }
-
-  Future<void> _saveKeyAndContinue() async {
-    final raw = _tmdbCtrl.text.trim();
-    if (raw.isNotEmpty) {
-      if (!SecureStore.isValidTmdbCredentialFormat(raw)) {
-        setState(() {
-          _keyError =
-              'Enter a valid 32-character TMDB v3 API Key or a TMDB v4 Read Access Token (JWT).';
-        });
-        return;
-      }
-      await ref.read(dramaControllerProvider).saveTmdbApiKey(raw);
-    }
-    setState(() => _keyError = null);
-    _goToStep(2);
   }
 
   void _goToStep(int target) {
@@ -82,56 +44,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         curve: MoglogMotion.curve,
       );
     }
-  }
-
-  void _showHowToGetKeySheet() {
-    showIosBottomSheet<void>(
-      context: context,
-      builder: (ctx) {
-        final c = ctx.colors;
-        final t = ctx.typo;
-        return SingleChildScrollView(
-          padding: MoglogSpacing.sheetPadding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'How to get a free TMDB key',
-                style: t.title2.copyWith(color: c.label),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                '1. Create a free account on themoviedb.org.\n'
-                '2. Go to Settings → API → Request an API Key (Developer).\n'
-                '3. Copy either your 32-character API Key (v3) or API Read Access Token (v4).\n'
-                '4. Paste it here—your key is stored encrypted on your device and never leaves it.',
-                style: t.subhead.copyWith(color: c.secondaryLabel, height: 1.5),
-              ),
-              const SizedBox(height: 18),
-              IosPrimaryButton(
-                text: 'Open Visual Setup Guide',
-                leadingIcon: MoglogIcons.externalLink,
-                onTap: () => launchUrl(
-                  Uri.parse(
-                    'https://moglog-instructions.vercel.app/obtain-api-key',
-                  ),
-                  mode: LaunchMode.externalApplication,
-                ),
-              ),
-              const SizedBox(height: 10),
-              IosSecondaryButton(
-                text: 'Sign Up on TMDB',
-                leadingIcon: MoglogIcons.key,
-                onTap: () => launchUrl(
-                  Uri.parse('https://www.themoviedb.org/signup'),
-                  mode: LaunchMode.externalApplication,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   @override
@@ -155,9 +67,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Semantics(
-                    label: 'Step ${_step + 1} of 3',
+                    label: 'Step ${_step + 1} of 2',
                     child: Row(
-                      children: List.generate(3, (i) {
+                      children: List.generate(2, (i) {
                         final active = i == _step;
                         return AnimatedContainer(
                           duration:
@@ -240,7 +152,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  'Track dramas, series, and anime privately on your device.',
+                                  'Track dramas, series, and anime privately — ready to use right away.',
                                   style: t.subhead
                                       .copyWith(color: c.secondaryLabel),
                                   textAlign: TextAlign.center,
@@ -252,7 +164,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   badgeBg: c.accentSubtle,
                                   title: 'Track Every Episode',
                                   subtitle:
-                                      'Steppers, binge estimates & custom shelves.',
+                                      'Steppers, watch-time estimates & custom shelves.',
                                 ),
                                 const SizedBox(height: 12),
                                 _FeatureHighlightTile(
@@ -260,11 +172,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   color: c.statusTextColor('Planned'),
                                   badgeBg:
                                       c.statusPlanned.withValues(alpha: 0.15),
-                                  title: 'Private On-Device Storage',
+                                  title: 'Private by Default',
                                   subtitle:
-                                      'Your library stays encrypted on device.',
+                                      'Your watchlist and ratings stay safe on your device.',
                                   infoDescription:
-                                      'Your watchlist and API credentials stay private and encrypted on your device.',
+                                      'No account or API key required. Your library is protected on your device.',
                                 ),
                                 const SizedBox(height: 12),
                                 _FeatureHighlightTile(
@@ -283,123 +195,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       ),
                     ),
 
-                    // Step 1: TMDB Credential
-                    SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: MoglogSpacing.xl,
-                        vertical: MoglogSpacing.md,
-                      ),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: (viewport.maxHeight - 32).clamp(0, 1200),
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 460),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 76,
-                                  height: 76,
-                                  decoration: ShapeDecoration(
-                                    color: c.accentSubtle,
-                                    shape: MoglogShapes.smooth(
-                                      24,
-                                      side: BorderSide(
-                                        color: c.glassBorder,
-                                        width: c.hairlineWidth,
-                                      ),
-                                    ),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Icon(
-                                    MoglogIcons.key,
-                                    size: 34,
-                                    color: c.accentText,
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                Text(
-                                  'Connect to TMDB',
-                                  style: t.title1.copyWith(color: c.label),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Paste your free TMDB key for search & posters.',
-                                  style: t.subhead
-                                      .copyWith(color: c.secondaryLabel),
-                                  textAlign: TextAlign.center,
-                                ),
-                                const SizedBox(height: 24),
-                                Container(
-                                  decoration: ShapeDecoration(
-                                    color: c.secondaryBackground,
-                                    shape: MoglogShapes.smooth(
-                                      MoglogShapes.cardRadius,
-                                      side: BorderSide(
-                                        color: _keyError != null
-                                            ? c.destructive
-                                            : c.cardBorder,
-                                        width: _keyError != null
-                                            ? 1.2
-                                            : c.hairlineWidth,
-                                      ),
-                                    ),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 8,
-                                  ),
-                                  child: TextField(
-                                    controller: _tmdbCtrl,
-                                    style: t.subhead.copyWith(color: c.label),
-                                    maxLines: 3,
-                                    minLines: 2,
-                                    cursorColor: c.accent,
-                                    onChanged: (_) {
-                                      if (_keyError != null) {
-                                        setState(() => _keyError = null);
-                                      }
-                                    },
-                                    decoration: InputDecoration(
-                                      border: InputBorder.none,
-                                      hintText:
-                                          'Paste TMDB API Key or v4 Read Token…',
-                                      hintStyle: t.subhead
-                                          .copyWith(color: c.tertiaryLabel),
-                                    ),
-                                  ),
-                                ),
-                                if (_keyError != null) ...[
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    _keyError!,
-                                    style: t.footnote
-                                        .copyWith(color: c.destructive),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                                const SizedBox(height: 14),
-                                IosSecondaryButton(
-                                  text: 'Paste from Clipboard',
-                                  leadingIcon: MoglogIcons.copy,
-                                  onTap: _pasteClipboard,
-                                ),
-                                const SizedBox(height: 8),
-                                IosTertiaryButton(
-                                  text: 'How to get a free TMDB key',
-                                  onTap: _showHowToGetKeySheet,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // Step 2: Optional Cloud Sync
+                    // Step 1: Optional Cloud Sync
                     SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(
                         horizontal: MoglogSpacing.xl,
@@ -450,9 +246,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     ),
                                     const SizedBox(width: 4),
                                     const IosInfoButton(
-                                      title: 'Cloud Encryption',
+                                      title: 'Cloud Protection',
                                       description:
-                                          'Optional password-protected cloud backup encrypted on your device before upload.',
+                                          'Optional password-protected backup locked on your device before syncing.',
                                     ),
                                   ],
                                 ),
@@ -526,12 +322,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 460),
                 child: IosPrimaryButton(
-                  text: _step == 2 ? 'Get Started' : 'Continue',
+                  text: _step == 1 ? 'Get Started' : 'Continue',
                   onTap: () {
                     if (_step == 0) {
                       _goToStep(1);
-                    } else if (_step == 1) {
-                      _saveKeyAndContinue();
                     } else {
                       _finishOnboarding();
                     }
